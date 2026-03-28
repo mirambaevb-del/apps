@@ -1,0 +1,662 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>HelloBuddy</title>
+<style>
+:root{
+  --bg:#F0F4FF;--card:#fff;--border:#E4ECF7;
+  --blue:#5B9BF8;--purple:#9B7BF8;--teal:#4DD9C0;--pink:#F87BB8;--orange:#F8A84D;
+  --grad:linear-gradient(135deg,#5B9BF8,#9B7BF8);
+  --sos:linear-gradient(135deg,#F87BB8,#F85B5B);
+  --dark:#1A2340;--mid:#5A6780;--light:#9AAABB;
+  --sh:0 2px 16px rgba(91,155,248,.10);--shm:0 8px 32px rgba(91,155,248,.18);
+  --r:14px;--rm:20px;--rl:28px;--ff:system-ui,sans-serif;
+}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;background:var(--bg);font-family:var(--ff);color:var(--dark);overflow:hidden}
+#app{display:flex;flex-direction:column;height:100vh;max-width:480px;margin:0 auto;background:var(--bg)}
+.hdr{padding:12px 14px 10px;background:linear-gradient(135deg,#e8f0ff,#ede8ff);display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid rgba(255,255,255,.7);flex-shrink:0;gap:6px}
+.logo{display:flex;align-items:center;gap:8px}
+.logo-ic{width:36px;height:36px;background:var(--grad);border-radius:11px;display:flex;align-items:center;justify-content:center;font-size:18px}
+.logo-tx{font-size:18px;font-weight:800;background:var(--grad);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.hdr-r{display:flex;align-items:center;gap:6px}
+.lang-tog{display:flex;background:rgba(255,255,255,.8);border-radius:20px;padding:3px;gap:2px}
+.lang-b{padding:3px 8px;border-radius:16px;border:none;background:none;font-size:10px;font-weight:800;color:var(--light);cursor:pointer;transition:all .2s}
+.lang-b.active{background:var(--grad);color:#fff}
+.score-pill{display:flex;align-items:center;gap:5px;background:rgba(255,255,255,.85);border-radius:20px;padding:4px 10px;cursor:pointer}
+.score-num{font-size:14px;font-weight:800;background:var(--grad);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.score-lbl{font-size:9px;color:var(--light)}
+.odot{width:7px;height:7px;border-radius:50%;background:#4DD9C0;animation:pulse 2s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
+.tabs{display:flex;background:rgba(255,255,255,.9);border-bottom:1px solid var(--border);flex-shrink:0;overflow-x:auto;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tab{flex:1;min-width:48px;padding:9px 2px 8px;border:none;background:none;cursor:pointer;font-size:9px;font-weight:700;color:var(--light);display:flex;flex-direction:column;align-items:center;gap:2px;position:relative;white-space:nowrap;transition:color .2s}
+.tab.active{color:var(--blue)}
+.tab .ti{font-size:17px}
+.tab::after{content:'';position:absolute;bottom:0;left:20%;right:20%;height:2.5px;border-radius:2px 2px 0 0;background:var(--grad);transform:scaleX(0);transition:transform .3s}
+.tab.active::after{transform:scaleX(1)}
+.pane{flex:1;overflow-y:auto;padding:14px;display:none}
+.pane.active{display:block;animation:fadeUp .3s ease}
+.pane::-webkit-scrollbar{width:3px}
+.pane::-webkit-scrollbar-thumb{background:rgba(91,155,248,.2);border-radius:2px}
+@keyframes fadeUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+#pane-map{padding:0;overflow:hidden;display:none;flex-direction:column;position:relative}
+#pane-map.active{display:flex}
+.card{background:var(--card);border-radius:var(--rm);padding:16px;margin-bottom:12px;box-shadow:var(--sh);border:1px solid rgba(255,255,255,.8)}
+.sec-h{font-size:15px;font-weight:800;color:var(--dark);margin:4px 0 10px;display:flex;align-items:center;gap:8px}
+.badge{font-size:9px;font-weight:700;padding:2px 8px;border-radius:20px;background:#EEF0FF;color:var(--purple)}
+.sub{font-size:12px;color:var(--light);margin-bottom:12px;line-height:1.5}
+.btn{width:100%;padding:13px;border:none;border-radius:var(--r);background:var(--grad);color:#fff;font-size:14px;font-weight:700;cursor:pointer;transition:transform .15s}
+.btn:active{transform:scale(.97)}
+.btn-outline{background:transparent;border:2px solid var(--blue);color:var(--blue);box-shadow:none}
+.btn-sm{padding:7px 14px;border-radius:10px;border:2px solid var(--blue);background:transparent;color:var(--blue);font-size:12px;font-weight:700;cursor:pointer;transition:all .2s}
+.btn-sm:hover{background:var(--blue);color:#fff}
+.btn-ghost{padding:8px 13px;border-radius:10px;border:none;background:#EEF0FF;color:var(--mid);font-size:12px;font-weight:700;cursor:pointer;transition:all .2s}
+.inp{width:100%;padding:11px 14px;border:2px solid var(--border);border-radius:var(--r);font-size:13px;color:var(--dark);background:#fff;outline:none;transition:border-color .2s;margin-bottom:10px}
+.inp:focus{border-color:var(--blue)}
+.inp::placeholder{color:var(--light)}
+.lbl{font-size:11px;font-weight:700;color:var(--mid);margin-bottom:4px;display:block;text-transform:uppercase;letter-spacing:.3px}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+select.inp{appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M0 0l5 6 5-6z' fill='%239AAABB'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center;padding-right:30px}
+.greet-card{background:var(--grad);border-radius:var(--rm);padding:20px;margin-bottom:12px;color:#fff;position:relative;overflow:hidden}
+.greet-card::before{content:'';position:absolute;right:-20px;top:-20px;width:120px;height:120px;border-radius:50%;background:rgba(255,255,255,.08)}
+.g-hi{font-size:13px;opacity:.85;margin-bottom:3px}
+.g-name{font-size:22px;font-weight:800;margin-bottom:12px}
+.ring-row{display:flex;align-items:center;gap:16px}
+.ring-wrap{position:relative;width:72px;height:72px;flex-shrink:0}
+.ring-wrap svg{transform:rotate(-90deg)}
+.ring-center{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.ring-num{font-size:22px;font-weight:800;color:#fff}
+.ring-sub{font-size:9px;color:rgba(255,255,255,.7)}
+.ring-info{flex:1}
+.ring-status{font-size:14px;font-weight:700;margin-bottom:3px}
+.ring-desc{font-size:12px;opacity:.85;line-height:1.5}
+.qgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
+.qcard2{background:#fff;border-radius:var(--rm);padding:14px;box-shadow:var(--sh);cursor:pointer;transition:all .2s;text-align:left}
+.qcard2:hover{transform:translateY(-2px);box-shadow:var(--shm)}
+.qi{font-size:28px;display:block;margin-bottom:6px}
+.qt{font-size:12px;font-weight:700;color:var(--dark);margin-bottom:2px}
+.qs2{font-size:10px;color:var(--light)}
+.qb{display:inline-block;padding:1px 7px;border-radius:20px;font-size:9px;font-weight:700;margin-top:4px}
+.qb-bl{background:#EEF4FF;color:var(--blue)}.qb-gr{background:#E8FBF5;color:#2ECC87}.qb-pu{background:#F0ECFF;color:var(--purple)}.qb-or{background:#FFF4E8;color:var(--orange)}
+.tstrip{display:flex;gap:10px;overflow-x:auto;padding-bottom:4px;margin-bottom:12px;scrollbar-width:none}
+.tstrip::-webkit-scrollbar{display:none}
+.tchip{flex-shrink:0;background:#fff;border-radius:16px;padding:10px 14px;box-shadow:var(--sh);display:flex;align-items:center;gap:8px;cursor:pointer;transition:all .2s}
+.tchip:hover{background:var(--blue)}
+.tchip:hover span{color:#fff!important}
+.vgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px}
+.vc{background:#F8FAFF;border:1.5px solid var(--border);border-radius:var(--r);padding:12px}
+.vl{font-size:10px;font-weight:700;color:var(--light);text-transform:uppercase;letter-spacing:.4px}
+.vv{font-size:20px;font-weight:800;color:var(--dark)}
+.vu{font-size:10px;color:var(--light)}
+.vs{font-size:10px;font-weight:700;padding:2px 8px;border-radius:20px;width:fit-content;margin-top:2px}
+.vs-ok{background:#E8FBF5;color:#2ECC87}.vs-warn{background:#FFF4E8;color:var(--orange)}.vs-bad{background:#FFF0F0;color:#F85B5B}
+.bmap{display:flex;justify-content:center;margin:10px 0}
+.bzone{cursor:pointer;transition:all .2s;fill-opacity:.15}
+.bzone:hover,.bzone.sel{fill-opacity:.65}
+.blegend{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:10px}
+.bli{display:flex;align-items:center;gap:5px;font-size:11px;font-weight:600;color:var(--mid);background:#fff;border-radius:20px;padding:4px 10px;border:1.5px solid var(--border);cursor:pointer;transition:all .2s}
+.bli:hover,.bli.active{border-color:var(--blue);color:var(--blue);background:#EEF4FF}
+.bdot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+.bfu{background:linear-gradient(135deg,#EEF4FF,#F0ECFF);border-radius:var(--rm);padding:16px;margin-top:10px;border:1px solid rgba(91,155,248,.15);display:none}
+.bfu.on{display:block;animation:fadeUp .3s ease}
+.fq{font-size:14px;font-weight:700;color:var(--dark);margin-bottom:10px;line-height:1.4}
+.fopts{display:flex;flex-direction:column;gap:6px}
+.fopt{padding:10px 14px;border:2px solid rgba(91,155,248,.15);border-radius:var(--r);background:#fff;cursor:pointer;font-size:12px;font-weight:600;color:var(--dark);transition:all .2s;text-align:left;display:flex;align-items:center;gap:8px}
+.fopt:hover{border-color:var(--blue);background:#EEF4FF;transform:translateX(3px)}
+.rgauge{display:flex;flex-direction:column;align-items:center;padding:10px 0}
+.rg-wrap{position:relative;width:180px;height:90px;overflow:hidden;margin-bottom:10px}
+.rlabel{font-size:22px;font-weight:800;text-align:center}
+.rlabel.low{color:#2ECC87}.rlabel.medium{color:var(--orange)}.rlabel.high{color:#F85B5B}
+.rconds{display:flex;flex-direction:column;gap:7px;margin-top:10px}
+.rcond{display:flex;align-items:center;gap:10px;padding:10px 14px;background:#fff;border:1.5px solid var(--border);border-radius:var(--r)}
+.rcp{font-size:11px;font-weight:800;padding:2px 10px;border-radius:20px;flex-shrink:0}
+.rcp.low{background:#E8FBF5;color:#2ECC87}.rcp.med{background:#FFF4E8;color:var(--orange)}.rcp.high{background:#FFF0F0;color:#F85B5B}
+.nsteps{background:linear-gradient(135deg,#E8FBF5,#EEF4FF);border-radius:var(--rm);padding:14px;margin-top:10px;border:1px solid rgba(77,217,192,.2)}
+.ns-item{display:flex;align-items:flex-start;gap:7px;font-size:12px;color:var(--mid);line-height:1.5}
+.ns-item::before{content:'→';color:var(--blue);font-weight:700;flex-shrink:0}
+.hsbr{display:flex;flex-direction:column;gap:8px;margin-top:12px}
+.hsrow{display:flex;align-items:center;gap:10px}
+.hsi{font-size:18px;flex-shrink:0;width:28px;text-align:center}
+.hsinfo{flex:1}
+.hsname{font-size:12px;font-weight:700;color:var(--dark);margin-bottom:3px}
+.hsbar{height:5px;background:#E8EEF8;border-radius:3px;overflow:hidden}
+.hsfill{height:100%;border-radius:3px;transition:width 1s ease}
+.hsval{font-size:12px;font-weight:700;width:32px;text-align:right;flex-shrink:0}
+.hsugg{background:linear-gradient(135deg,#FFF8E8,#FFF4F4);border-radius:var(--rm);padding:14px;margin-bottom:12px;border:1px solid rgba(248,168,77,.2)}
+.sugitem{display:flex;align-items:center;gap:8px;padding:6px 0;font-size:12px;color:var(--mid);border-bottom:1px solid rgba(0,0,0,.05)}
+.sugitem:last-child{border-bottom:none}
+.tcats{display:flex;gap:6px;overflow-x:auto;margin-bottom:12px;padding-bottom:2px;scrollbar-width:none}
+.tcats::-webkit-scrollbar{display:none}
+.tcb{flex-shrink:0;padding:7px 14px;border-radius:20px;border:2px solid var(--border);background:#fff;font-size:12px;font-weight:700;color:var(--light);cursor:pointer;transition:all .2s}
+.tcb.active{background:var(--grad);border-color:transparent;color:#fff}
+.tipcard{background:#fff;border-radius:var(--rm);padding:16px;margin-bottom:10px;box-shadow:var(--sh);border-left:4px solid var(--blue);display:flex;gap:12px;animation:fadeUp .3s ease}
+.tipi{font-size:28px;flex-shrink:0}
+.tipt{font-size:13px;font-weight:800;color:var(--dark);margin-bottom:4px}
+.tipx{font-size:12px;color:var(--mid);line-height:1.65}
+.tipa{display:inline-block;margin-top:7px;padding:4px 12px;border-radius:20px;background:#EEF4FF;color:var(--blue);font-size:11px;font-weight:700;cursor:pointer}
+.tload{text-align:center;padding:24px;display:none}
+.tload.on{display:block}
+.dots span{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--blue);margin:0 3px;animation:db 1.2s infinite}
+.dots span:nth-child(2){animation-delay:.2s;background:var(--purple)}
+.dots span:nth-child(3){animation-delay:.4s;background:var(--teal)}
+@keyframes db{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+.phero{background:var(--grad);border-radius:var(--rm);padding:20px;margin-bottom:12px;text-align:center;color:#fff;position:relative;overflow:hidden}
+.pav{width:74px;height:74px;border-radius:50%;background:rgba(255,255,255,.2);border:3px solid rgba(255,255,255,.4);display:flex;align-items:center;justify-content:center;font-size:32px;margin:0 auto 10px}
+.pname{font-size:20px;font-weight:800;margin-bottom:2px}
+.pemail{font-size:12px;opacity:.8;margin-bottom:10px}
+.pstats{display:flex;justify-content:center;gap:20px}
+.pstat{text-align:center}
+.psv{font-size:17px;font-weight:800}
+.psl{font-size:10px;opacity:.75}
+.fsec{background:#fff;border-radius:var(--rm);padding:16px;margin-bottom:10px;box-shadow:var(--sh)}
+.fst{font-size:13px;font-weight:800;color:var(--dark);margin-bottom:12px;display:flex;align-items:center;gap:6px}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
+.tag{display:inline-flex;align-items:center;gap:4px;padding:4px 10px;border-radius:20px;background:#EEF0FF;color:var(--purple);font-size:11px;font-weight:700;cursor:pointer}
+.tag:hover{background:var(--purple);color:#fff}
+.tag::after{content:'×';font-size:13px}
+.addrow{display:flex;gap:6px}
+.addrow .inp{margin-bottom:0;flex:1}
+.seg{display:flex;background:#EEF0FF;border-radius:10px;padding:3px;gap:2px;margin-bottom:14px}
+.segb{flex:1;padding:7px;border:none;border-radius:8px;background:none;font-size:11px;font-weight:700;color:var(--mid);cursor:pointer;transition:all .2s}
+.segb.active{background:#fff;color:var(--blue);box-shadow:0 2px 8px rgba(91,155,248,.15)}
+.div{height:1px;background:var(--border);margin:10px 0}
+.qcf{background:linear-gradient(135deg,#EEF4FF,#F0ECFF);border-radius:var(--rm);padding:18px;margin-bottom:10px}
+.qsl{font-size:10px;font-weight:800;color:var(--purple);text-transform:uppercase;letter-spacing:1px;margin-bottom:5px}
+.qtxt{font-size:15px;font-weight:700;color:var(--dark);margin-bottom:14px;line-height:1.45}
+.qopts{display:flex;flex-direction:column;gap:6px}
+.qopt{padding:11px 14px;border:2px solid rgba(91,155,248,.15);border-radius:var(--r);background:#fff;cursor:pointer;font-size:13px;font-weight:600;color:var(--dark);transition:all .2s;text-align:left;display:flex;align-items:center;gap:8px}
+.qopt:hover{border-color:var(--blue);background:#EEF4FF;transform:translateX(3px)}
+.pdots{display:flex;justify-content:space-between;margin-bottom:5px}
+.pdot{width:22px;height:22px;border-radius:50%;border:2px solid var(--border);background:#fff;display:flex;align-items:center;justify-content:center;font-size:9px;font-weight:700;color:var(--light);transition:all .3s}
+.pdot.done{background:var(--grad);border-color:transparent;color:#fff}
+.ptrack{height:3px;background:var(--border);border-radius:2px;overflow:hidden;margin-bottom:12px}
+.pfill{height:100%;background:var(--grad);transition:width .4s ease;border-radius:2px}
+.rcard{border-radius:var(--rm);padding:18px;margin-bottom:12px;animation:fadeUp .4s ease}
+.rcard.mild{background:linear-gradient(135deg,#E8FBF5,#D5F5E8);border:1px solid #9BE8C5}
+.rcard.moderate{background:linear-gradient(135deg,#FFF8E8,#FFE8C0);border:1px solid #FFD080}
+.rcard.urgent{background:linear-gradient(135deg,#FFF0F0,#FFE0E0);border:1px solid #FFB0B0}
+.rlbl{font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:1.2px;margin-bottom:4px}
+.rlbl.mild{color:#2ECC87}.rlbl.moderate{color:var(--orange)}.rlbl.urgent{color:#F85B5B}
+.rdesc{font-size:12px;color:var(--mid);line-height:1.65;margin-bottom:12px}
+.ubar{height:5px;border-radius:3px;background:#E0E8F0;margin-bottom:12px;overflow:hidden}
+.ufill{height:100%;border-radius:3px}
+.ufill.mild{background:linear-gradient(90deg,#4DD9C0,#2ECC87);width:30%}
+.ufill.moderate{background:linear-gradient(90deg,#F8A84D,var(--orange));width:65%}
+.ufill.urgent{background:linear-gradient(90deg,#F87BB8,#F85B5B);width:95%}
+.rl{list-style:none;display:flex;flex-direction:column;gap:4px}
+.rl li{display:flex;align-items:flex-start;gap:7px;font-size:12px;color:var(--mid)}
+.rl li::before{content:'→';color:var(--blue);font-weight:700;flex-shrink:0}
+.err{background:#FFF0F0;border:1px solid #FFB3B3;border-radius:10px;padding:9px 12px;font-size:12px;color:#D94040;margin-bottom:10px;display:none}
+.err.on{display:block}
+.ok{background:#E8FBF5;border:1px solid #9BE8C5;border-radius:10px;padding:9px 12px;font-size:12px;color:#2ECC87;margin-bottom:10px;display:none}
+.ok.on{display:block}
+.pwr{position:relative;margin-bottom:10px}
+.pwr .inp{margin-bottom:0;padding-right:44px}
+.pwe{position:absolute;right:12px;top:50%;transform:translateY(-50%);background:none;border:none;cursor:pointer;font-size:16px;color:var(--light)}
+.disc{background:rgba(154,122,187,.08);border:1px solid rgba(154,122,187,.2);border-radius:var(--r);padding:10px 12px;font-size:11px;color:var(--mid);line-height:1.6;display:flex;gap:6px;align-items:flex-start;margin-top:8px}
+.mtbar{padding:10px 14px;background:rgba(255,255,255,.9);border-bottom:1px solid var(--border);display:flex;align-items:center;gap:8px;flex-shrink:0}
+.ms-inp{flex:1;padding:9px 12px;border:2px solid var(--border);border-radius:10px;font-size:13px;color:var(--dark);background:#fff;outline:none;transition:border-color .2s}
+.ms-inp:focus{border-color:var(--blue)}
+#map{flex:1;min-height:0}
+.mstats{padding:8px 14px;background:rgba(255,255,255,.9);border-top:1px solid var(--border);font-size:11px;color:var(--mid);flex-shrink:0;display:flex;align-items:center;justify-content:space-between}
+.mbadge{background:var(--grad);color:#fff;font-size:10px;font-weight:700;padding:2px 9px;border-radius:20px}
+.mpanel{position:absolute;bottom:36px;left:50%;transform:translateX(-50%);width:calc(100% - 28px);max-width:452px;background:#fff;border-radius:var(--rl) var(--rl) 0 0;padding:16px;box-shadow:0 -8px 32px rgba(26,35,64,.15);z-index:1000;transition:transform .3s;max-height:50vh;overflow-y:auto}
+.mpanel.hidden{transform:translateX(-50%) translateY(110%)}
+.mdrag{width:40px;height:4px;border-radius:2px;background:var(--border);margin:0 auto 14px}
+.sosmod{position:fixed;inset:0;background:rgba(26,35,64,.5);backdrop-filter:blur(8px);z-index:5000;display:flex;align-items:center;justify-content:center;padding:20px;opacity:0;pointer-events:none;transition:opacity .3s}
+.sosmod.on{opacity:1;pointer-events:all}
+.sosbox{background:#fff;border-radius:var(--rl);padding:28px 20px;width:100%;max-width:320px;text-align:center;transform:scale(.88);transition:transform .3s cubic-bezier(.34,1.56,.64,1)}
+.sosmod.on .sosbox{transform:scale(1)}
+.sosbtn{width:130px;height:130px;border-radius:50%;border:none;background:var(--sos);color:#fff;font-size:42px;cursor:pointer;margin:0 auto 14px;display:flex;align-items:center;justify-content:center;animation:sosp 2s infinite}
+@keyframes sosp{0%{box-shadow:0 0 0 0 rgba(248,91,91,.4)}70%{box-shadow:0 0 0 20px rgba(248,91,91,0)}100%{box-shadow:0 0 0 0 rgba(248,91,91,0)}}
+.ecrow{display:flex;align-items:center;gap:12px;padding:12px 14px;background:#fff;border:1px solid var(--border);border-radius:var(--r);margin-bottom:7px;text-decoration:none;transition:all .2s}
+.ecrow:hover{border-color:var(--blue);transform:translateX(2px)}
+.ecnum{width:44px;height:44px;border-radius:12px;background:var(--grad);display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:800;color:#fff;flex-shrink:0}
+.ecnum.r{background:var(--sos)}
+.ecinfo{flex:1}.ecn{font-size:13px;font-weight:700;color:var(--dark)}.ecd{font-size:11px;color:var(--light)}
+.empty-st{text-align:center;padding:20px 10px}
+.emico{font-size:44px;display:block;margin-bottom:10px;animation:fl 3s ease-in-out infinite}
+@keyframes fl{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+.emtit{font-size:15px;font-weight:700;color:var(--dark);margin-bottom:4px}
+.emsub{font-size:12px;color:var(--light);line-height:1.5;margin-bottom:14px}
+</style>
+</head>
+<body>
+<div id="app">
+
+<div class="hdr">
+  <div class="logo">
+    <div class="logo-ic">💊</div>
+    <span class="logo-tx">HelloBuddy</span>
+  </div>
+  <div class="hdr-r">
+    <div class="lang-tog">
+      <button class="lang-b active" onclick="setLang('ru',this)">RU</button>
+      <button class="lang-b" onclick="setLang('kz',this)">ҚЗ</button>
+      <button class="lang-b" onclick="setLang('en',this)">EN</button>
+    </div>
+    <div class="score-pill" onclick="goTab('score')">
+      <div class="odot" id="odot"></div>
+      <div>
+        <div class="score-num" id="hScore">--</div>
+        <div class="score-lbl">Score</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="tabs">
+  <button class="tab active" onclick="goTab('home',this)"><span class="ti">🏠</span><span id="tl_home"></span></button>
+  <button class="tab" onclick="goTab('body',this)"><span class="ti">🫀</span><span id="tl_body"></span></button>
+  <button class="tab" onclick="goTab('check',this)"><span class="ti">🔍</span><span id="tl_check"></span></button>
+  <button class="tab" onclick="goTab('score',this)"><span class="ti">📊</span><span id="tl_score"></span></button>
+  <button class="tab" onclick="goTab('tips',this)"><span class="ti">💡</span><span id="tl_tips"></span></button>
+  <button class="tab" onclick="goTab('profile',this)"><span class="ti">👤</span><span id="tl_prof"></span></button>
+  <button class="tab" onclick="goTab('map',this)"><span class="ti">🗺️</span><span id="tl_map"></span></button>
+  <button class="tab" onclick="goTab('emer',this)"><span class="ti">🚨</span>SOS</button>
+</div>
+
+<!-- HOME -->
+<div class="pane active" id="pane-home">
+  <div class="greet-card">
+    <div class="g-hi" id="g_hi"></div>
+    <div class="g-name" id="g_name"></div>
+    <div class="ring-row">
+      <div class="ring-wrap">
+        <svg viewBox="0 0 72 72" fill="none">
+          <circle cx="36" cy="36" r="30" stroke="rgba(255,255,255,.2)" stroke-width="6"/>
+          <circle cx="36" cy="36" r="30" stroke="white" stroke-width="6" stroke-linecap="round" stroke-dasharray="188.5" id="ringDash" stroke-dashoffset="188.5" style="transition:stroke-dashoffset 1.5s ease"/>
+        </svg>
+        <div class="ring-center"><div class="ring-num" id="ringNum">--</div><div class="ring-sub">/100</div></div>
+      </div>
+      <div class="ring-info">
+        <div class="ring-status" id="ringStatus"></div>
+        <div class="ring-desc" id="ringDesc"></div>
+      </div>
+    </div>
+  </div>
+  <div class="qgrid">
+    <div class="qcard2" onclick="goTab('body')"><span class="qi">🫀</span><div class="qt" id="qc_body"></div><div class="qs2" id="qcs_body"></div><span class="qb qb-bl" id="qb_body"></span></div>
+    <div class="qcard2" onclick="goTab('check')"><span class="qi">🔍</span><div class="qt" id="qc_check"></div><div class="qs2" id="qcs_check"></div><span class="qb qb-pu">AI</span></div>
+    <div class="qcard2" onclick="goTab('score')"><span class="qi">📊</span><div class="qt" id="qc_risk"></div><div class="qs2" id="qcs_risk"></div><span class="qb qb-or" id="qb_insights"></span></div>
+    <div class="qcard2" onclick="goTab('tips')"><span class="qi">💡</span><div class="qt" id="qc_tips"></div><div class="qs2" id="qcs_tips"></div><span class="qb qb-gr" id="qb_daily"></span></div>
+  </div>
+  <div class="sec-h">⚡ <span id="h_quicktips"></span></div>
+  <div class="tstrip">
+    <div class="tchip"><span style="font-size:18px">💧</span><span style="font-size:11px;font-weight:700;color:var(--dark)" id="tip_h"></span></div>
+    <div class="tchip"><span style="font-size:18px">🏃</span><span style="font-size:11px;font-weight:700;color:var(--dark)" id="tip_a"></span></div>
+    <div class="tchip"><span style="font-size:18px">🥗</span><span style="font-size:11px;font-weight:700;color:var(--dark)" id="tip_n"></span></div>
+    <div class="tchip"><span style="font-size:18px">😴</span><span style="font-size:11px;font-weight:700;color:var(--dark)" id="tip_s"></span></div>
+    <div class="tchip"><span style="font-size:18px">🧘</span><span style="font-size:11px;font-weight:700;color:var(--dark)" id="tip_m"></span></div>
+  </div>
+  <div class="sec-h">📋 <span id="h_snap"></span> <span class="badge" id="h_live"></span></div>
+  <div class="vgrid">
+    <div class="vc"><div class="vl">BMI</div><div class="vv" id="vBMI">--</div><div class="vu">kg/m²</div><div class="vs" id="vBMIs">--</div></div>
+    <div class="vc"><div class="vl" id="vc_act"></div><div class="vv" id="vAct">--</div><div class="vu" id="vc_lvl"></div><div class="vs" id="vActS">--</div></div>
+    <div class="vc"><div class="vl" id="vc_cond"></div><div class="vv" id="vCond">0</div><div class="vu" id="vc_tr"></div><div class="vs vs-ok" id="vc_ok1"></div></div>
+    <div class="vc"><div class="vl" id="vc_al"></div><div class="vv" id="vAll">0</div><div class="vu" id="vc_li"></div><div class="vs vs-ok" id="vc_ok2"></div></div>
+  </div>
+  <div style="height:12px"></div>
+</div>
+
+<!-- BODY MAP -->
+<div class="pane" id="pane-body">
+  <div class="sec-h">🫀 <span id="bm_title"></span> <span class="badge" id="bm_badge"></span></div>
+  <div class="card">
+    <p class="sub" id="bm_sub"></p>
+    <div class="bmap">
+      <svg viewBox="0 0 200 400" width="200" height="400" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <ellipse cx="100" cy="40" rx="28" ry="32" fill="#F0F4FF" stroke="#CBD5E8" stroke-width="1.5"/>
+        <rect x="88" y="68" width="24" height="18" rx="6" fill="#F0F4FF" stroke="#CBD5E8" stroke-width="1.5"/>
+        <rect x="62" y="84" width="76" height="90" rx="14" fill="#F0F4FF" stroke="#CBD5E8" stroke-width="1.5"/>
+        <rect x="36" y="86" width="26" height="78" rx="13" fill="#F0F4FF" stroke="#CBD5E8" stroke-width="1.5"/>
+        <rect x="138" y="86" width="26" height="78" rx="13" fill="#F0F4FF" stroke="#CBD5E8" stroke-width="1.5"/>
+        <rect x="66" y="172" width="30" height="110" rx="13" fill="#F0F4FF" stroke="#CBD5E8" stroke-width="1.5"/>
+        <rect x="104" y="172" width="30" height="110" rx="13" fill="#F0F4FF" stroke="#CBD5E8" stroke-width="1.5"/>
+        <ellipse class="bzone" id="bz-head" style="fill:#F87BB8" cx="100" cy="40" rx="28" ry="32" onclick="selZone('head')"/>
+        <rect class="bzone" id="bz-chest" style="fill:#5B9BF8" x="62" y="84" width="76" height="44" rx="10" onclick="selZone('chest')"/>
+        <rect class="bzone" id="bz-stomach" style="fill:#9B7BF8" x="62" y="126" width="76" height="48" rx="10" onclick="selZone('stomach')"/>
+        <rect class="bzone" id="bz-larm" style="fill:#4DD9C0" x="36" y="86" width="26" height="78" rx="13" onclick="selZone('larm')"/>
+        <rect class="bzone" id="bz-rarm" style="fill:#4DD9C0" x="138" y="86" width="26" height="78" rx="13" onclick="selZone('rarm')"/>
+        <rect class="bzone" id="bz-lleg" style="fill:#F8A84D" x="66" y="172" width="30" height="110" rx="13" onclick="selZone('lleg')"/>
+        <rect class="bzone" id="bz-rleg" style="fill:#F8A84D" x="104" y="172" width="30" height="110" rx="13" onclick="selZone('rleg')"/>
+        <text id="zt0" x="100" y="42" text-anchor="middle" font-size="9" font-weight="700" fill="#5A6780" pointer-events="none"></text>
+        <text id="zt1" x="100" y="112" text-anchor="middle" font-size="9" font-weight="700" fill="#5A6780" pointer-events="none"></text>
+        <text id="zt2" x="100" y="155" text-anchor="middle" font-size="9" font-weight="700" fill="#5A6780" pointer-events="none"></text>
+        <text id="zt3" x="49" y="133" text-anchor="middle" font-size="8" font-weight="700" fill="#5A6780" pointer-events="none"></text>
+        <text id="zt4" x="151" y="133" text-anchor="middle" font-size="8" font-weight="700" fill="#5A6780" pointer-events="none"></text>
+        <text id="zt5" x="81" y="232" text-anchor="middle" font-size="8" font-weight="700" fill="#5A6780" pointer-events="none"></text>
+        <text id="zt6" x="119" y="232" text-anchor="middle" font-size="8" font-weight="700" fill="#5A6780" pointer-events="none"></text>
+      </svg>
+    </div>
+    <div class="blegend">
+      <div class="bli" onclick="selZone('head')"><div class="bdot" style="background:#F87BB8"></div><span id="bl_head"></span></div>
+      <div class="bli" onclick="selZone('chest')"><div class="bdot" style="background:#5B9BF8"></div><span id="bl_chest"></span></div>
+      <div class="bli" onclick="selZone('stomach')"><div class="bdot" style="background:#9B7BF8"></div><span id="bl_stomach"></span></div>
+      <div class="bli" onclick="selZone('larm')"><div class="bdot" style="background:#4DD9C0"></div><span id="bl_arms"></span></div>
+      <div class="bli" onclick="selZone('lleg')"><div class="bdot" style="background:#F8A84D"></div><span id="bl_legs"></span></div>
+    </div>
+  </div>
+  <div class="bfu" id="bodyFU">
+    <div class="fq" id="bfq"></div>
+    <div class="fopts" id="bfopts"></div>
+    <div id="bfres" style="margin-top:10px;display:none"></div>
+    <div id="bfnav" style="margin-top:10px;display:flex;gap:8px"></div>
+  </div>
+  <div style="height:12px"></div>
+</div>
+
+<!-- CHECKER -->
+<div class="pane" id="pane-check">
+  <div class="sec-h">🔍 <span id="ck_title"></span> <span class="badge" id="ck_badge"></span></div>
+  <div class="card">
+    <div id="ckIntro">
+      <div class="empty-st">
+        <span class="emico">🩺</span>
+        <div class="emtit" id="ck_introtit"></div>
+        <div class="emsub" id="ck_introsub"></div>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px" id="ckGrid"></div>
+    </div>
+    <div id="ckFlow" style="display:none"></div>
+    <div id="ckRes" style="display:none"></div>
+  </div>
+  <div id="riskCard" style="display:none">
+    <div class="sec-h">⚠️ <span id="ri_title"></span> <span class="badge" id="ri_badge"></span></div>
+    <div class="card">
+      <div class="rgauge">
+        <div class="rg-wrap">
+          <svg viewBox="0 0 180 90" fill="none">
+            <defs>
+              <linearGradient id="gL"><stop offset="0%" stop-color="#4DD9C0"/><stop offset="100%" stop-color="#2ECC87"/></linearGradient>
+              <linearGradient id="gM"><stop offset="0%" stop-color="#F8D84D"/><stop offset="100%" stop-color="#F8A84D"/></linearGradient>
+              <linearGradient id="gH"><stop offset="0%" stop-color="#F87BB8"/><stop offset="100%" stop-color="#F85B5B"/></linearGradient>
+            </defs>
+            <path d="M20 88 A70 70 0 0 1 73 20" stroke="url(#gL)" stroke-width="10" stroke-linecap="round" fill="none"/>
+            <path d="M73 20 A70 70 0 0 1 107 20" stroke="url(#gM)" stroke-width="10" stroke-linecap="round" fill="none"/>
+            <path d="M107 20 A70 70 0 0 1 160 88" stroke="url(#gH)" stroke-width="10" stroke-linecap="round" fill="none"/>
+            <line id="rNeedle" x1="90" y1="88" x2="90" y2="26" stroke="#1A2340" stroke-width="3" stroke-linecap="round" style="transform-origin:90px 88px;transform:rotate(-70deg);transition:transform 1.2s cubic-bezier(.34,1.56,.64,1)"/>
+            <circle cx="90" cy="88" r="5" fill="#1A2340"/>
+          </svg>
+        </div>
+        <div class="rlabel" id="rLabel">--</div>
+      </div>
+      <div class="rconds" id="rConds"></div>
+      <div class="nsteps" id="rSteps" style="display:none">
+        <div style="font-size:12px;font-weight:800;color:var(--dark);margin-bottom:8px;text-transform:uppercase;letter-spacing:.5px" id="ns_title"></div>
+        <div id="nsList"></div>
+      </div>
+    </div>
+  </div>
+  <div style="height:12px"></div>
+</div>
+
+<!-- SCORE -->
+<div class="pane" id="pane-score">
+  <div class="sec-h">📊 <span id="sc_title"></span> <span class="badge">0–100</span></div>
+  <div class="card">
+    <div style="text-align:center;padding:14px 0 8px">
+      <svg viewBox="0 0 160 80" width="160" height="80">
+        <path d="M10 78 A70 70 0 0 1 150 78" stroke="#E8EEF8" stroke-width="12" fill="none" stroke-linecap="round"/>
+        <path id="scArc" d="M10 78 A70 70 0 0 1 150 78" stroke="url(#scG)" stroke-width="12" fill="none" stroke-linecap="round" stroke-dasharray="220" stroke-dashoffset="220" style="transition:stroke-dashoffset 1.5s ease"/>
+        <defs><linearGradient id="scG" x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="0%" stop-color="#4DD9C0"/><stop offset="50%" stop-color="#5B9BF8"/><stop offset="100%" stop-color="#9B7BF8"/></linearGradient></defs>
+      </svg>
+      <div style="margin-top:-32px;font-size:36px;font-weight:800;background:var(--grad);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text" id="scBig">--</div>
+      <div style="font-size:12px;color:var(--light);margin-top:2px" id="scLbl"></div>
+    </div>
+    <div class="hsbr" id="scBD"></div>
+  </div>
+  <div class="hsugg" id="scSugg" style="display:none">
+    <div style="font-size:12px;font-weight:800;color:var(--dark);margin-bottom:8px;display:flex;align-items:center;gap:6px;text-transform:uppercase;letter-spacing:.5px" id="sc_improve"></div>
+    <div id="scSugList"></div>
+  </div>
+  <div style="height:12px"></div>
+</div>
+
+<!-- TIPS -->
+<div class="pane" id="pane-tips">
+  <div class="sec-h">💡 <span id="tp_title"></span> <span class="badge">AI</span></div>
+  <div class="tcats" id="tipCats"></div>
+  <div class="tload" id="tpLoad"><div class="dots"><span></span><span></span><span></span></div><div style="margin-top:10px;font-size:13px;color:var(--mid)" id="tp_loading"></div></div>
+  <div id="tipList"></div>
+  <div style="height:12px"></div>
+</div>
+
+<!-- PROFILE -->
+<div class="pane" id="pane-profile">
+  <div id="authV">
+    <div class="card" style="margin-top:4px">
+      <div style="text-align:center;padding:12px 0 18px">
+        <div style="font-size:48px;margin-bottom:10px">👤</div>
+        <div style="font-size:20px;font-weight:800;color:var(--dark);margin-bottom:6px" id="au_title"></div>
+        <p class="sub" style="margin-bottom:0" id="au_desc"></p>
+      </div>
+      <div class="seg">
+        <button class="segb active" id="aSignIn" onclick="authTab('login')"></button>
+        <button class="segb" id="aReg" onclick="authTab('reg')"></button>
+      </div>
+      <div id="loginF">
+        <div class="err" id="lErr"></div>
+        <div class="ok" id="lOk"></div>
+        <label class="lbl" id="f_email1"></label>
+        <input class="inp" id="lEmail" type="email">
+        <label class="lbl" id="f_pass1"></label>
+        <div class="pwr"><input class="inp" id="lPass" type="password"><button class="pwe" onclick="togglePw('lPass',this)">👁</button></div>
+        <button class="btn" id="btn_login" onclick="doLogin()"></button>
+      </div>
+      <div id="regF" style="display:none">
+        <div class="err" id="rErr"></div>
+        <div class="row2">
+          <div><label class="lbl" id="f_name1"></label><input class="inp" id="rName" type="text"></div>
+          <div><label class="lbl" id="f_sname1"></label><input class="inp" id="rSurname" type="text"></div>
+        </div>
+        <label class="lbl" id="f_email2"></label>
+        <input class="inp" id="rEmail" type="email">
+        <label class="lbl" id="f_pass2"></label>
+        <div class="pwr"><input class="inp" id="rPass" type="password"><button class="pwe" onclick="togglePw('rPass',this)">👁</button></div>
+        <label class="lbl" id="f_pass3"></label>
+        <div class="pwr"><input class="inp" id="rPass2" type="password"><button class="pwe" onclick="togglePw('rPass2',this)">👁</button></div>
+        <button class="btn" id="btn_reg" onclick="doRegister()"></button>
+      </div>
+    </div>
+  </div>
+  <div id="profV" style="display:none">
+    <div class="phero">
+      <div class="pav" id="pAv">👤</div>
+      <div class="pname" id="pNm"></div>
+      <div class="pemail" id="pEm"></div>
+      <div class="pstats">
+        <div class="pstat"><div class="psv" id="ps_bmi">--</div><div class="psl">BMI</div></div>
+        <div class="pstat"><div class="psv" id="ps_age">--</div><div class="psl" id="ps_agelbl"></div></div>
+        <div class="pstat"><div class="psv" id="ps_sc">--</div><div class="psl">Score</div></div>
+      </div>
+      <button style="position:absolute;top:12px;right:12px;padding:5px 12px;border-radius:20px;border:1px solid rgba(255,255,255,.4);background:rgba(255,255,255,.15);color:#fff;font-size:11px;font-weight:700;cursor:pointer" id="btn_out" onclick="doLogout()"></button>
+    </div>
+    <div class="fsec">
+      <div class="fst">📏 <span id="ph_meas"></span></div>
+      <div class="row3">
+        <div><label class="lbl" id="f_age"></label><input class="inp" id="pAge" type="number" placeholder="25" oninput="onPInput()"></div>
+        <div><label class="lbl" id="f_ht"></label><input class="inp" id="pHt" type="number" placeholder="170" oninput="onPInput()"></div>
+        <div><label class="lbl" id="f_wt"></label><input class="inp" id="pWt" type="number" placeholder="70" oninput="onPInput()"></div>
+      </div>
+      <label class="lbl" id="f_gender"></label>
+      <select class="inp" id="pGender" onchange="onPInput()">
+        <option value="" id="sel_opt"></option>
+        <option value="male" id="g_male"></option>
+        <option value="female" id="g_female"></option>
+        <option value="other" id="g_other"></option>
+      </select>
+      <label class="lbl" id="f_act"></label>
+      <select class="inp" id="pAct" onchange="onPInput()">
+        <option value="" id="a_sel"></option>
+        <option value="sedentary" id="a_sed"></option>
+        <option value="light" id="a_light"></option>
+        <option value="moderate" id="a_mod"></option>
+        <option value="active" id="a_act"></option>
+        <option value="very_active" id="a_vact"></option>
+      </select>
+    </div>
+    <div class="fsec">
+      <div class="fst">🩺 <span id="ph_med"></span></div>
+      <label class="lbl" id="f_dis"></label>
+      <div class="tags" id="disTags"></div>
+      <div class="addrow"><input class="inp" id="disInp" onkeydown="if(event.key==='Enter')addTag('dis')"><button class="btn-sm" id="btn_add1" onclick="addTag('dis')"></button></div>
+      <div class="div"></div>
+      <label class="lbl" id="f_al"></label>
+      <div class="tags" id="alTags"></div>
+      <div class="addrow"><input class="inp" id="alInp" onkeydown="if(event.key==='Enter')addTag('al')"><button class="btn-sm" id="btn_add2" onclick="addTag('al')"></button></div>
+      <div class="div"></div>
+      <label class="lbl" id="f_meds"></label>
+      <div class="tags" id="medTags"></div>
+      <div class="addrow"><input class="inp" id="medInp" onkeydown="if(event.key==='Enter')addTag('med')"><button class="btn-sm" id="btn_add3" onclick="addTag('med')"></button></div>
+    </div>
+    <div class="fsec">
+      <div class="fst">📝 <span id="f_notes"></span></div>
+      <textarea class="inp" id="pNotes" rows="3" style="min-height:70px;resize:none;margin-bottom:0"></textarea>
+    </div>
+    <button class="btn" id="btn_save" onclick="saveProf()"></button>
+    <div class="ok" id="pOk" style="margin-top:10px"></div>
+    <div style="height:12px"></div>
+  </div>
+</div>
+
+<!-- MAP -->
+<div class="pane" id="pane-map">
+  <div class="mtbar">
+    <input class="ms-inp" id="mSearch" type="text" onkeydown="if(event.key==='Enter')searchMap()">
+    <button class="btn-ghost" onclick="locateMe()">📍</button>
+    <button class="btn-ghost" id="btn_hosp" onclick="nearbySearch()"></button>
+  </div>
+  <div id="mapWrap" style="flex:1;position:relative;min-height:0">
+    <div id="map" style="width:100%;height:100%"></div>
+    <div id="mapOv" style="position:absolute;inset:0;background:rgba(255,255,255,.95);display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:2000">
+      <div style="font-size:30px;margin-bottom:8px">🗺️</div>
+      <div style="font-weight:800;color:var(--dark)" id="map_loading"></div>
+      <div class="dots" style="margin-top:10px"><span></span><span></span><span></span></div>
+    </div>
+  </div>
+  <div class="mstats">
+    <span id="mStatTxt"></span>
+    <span class="mbadge" id="mCnt">0</span>
+  </div>
+  <div class="mpanel hidden" id="mPanel">
+    <div class="mdrag"></div>
+    <button style="position:absolute;top:12px;right:14px;background:var(--bg);border:none;border-radius:50%;width:28px;height:28px;cursor:pointer;font-size:14px" onclick="closePanel()">✕</button>
+    <div id="mPanelBody"></div>
+  </div>
+</div>
+
+<!-- EMERGENCY -->
+<div class="pane" id="pane-emer">
+  <div class="sec-h" style="margin-top:4px">🚨 <span id="em_title"></span></div>
+  <div class="card" style="text-align:center;padding:24px 16px">
+    <div class="sosbtn" onclick="trigSOS()" style="margin:0 auto 16px">🆘</div>
+    <div style="font-size:15px;font-weight:700;color:var(--dark);margin-bottom:4px" id="em_title2"></div>
+    <p style="font-size:12px;color:var(--light)" id="em_note"></p>
+  </div>
+  <div class="sec-h">📞 <span id="em_contacts"></span></div>
+  <div class="card">
+    <a class="ecrow" href="tel:103"><div class="ecnum r">103</div><div class="ecinfo"><div class="ecn" id="ec_amb"></div><div class="ecd" id="ec_ambd"></div></div><span>📞</span></a>
+    <a class="ecrow" href="tel:112"><div class="ecnum r">112</div><div class="ecinfo"><div class="ecn" id="ec_em"></div><div class="ecd" id="ec_emd"></div></div><span>📞</span></a>
+    <a class="ecrow" href="tel:109"><div class="ecnum">109</div><div class="ecinfo"><div class="ecn" id="ec_city"></div><div class="ecd" id="ec_cityd"></div></div><span>📞</span></a>
+    <a class="ecrow" href="tel:150"><div class="ecnum">150</div><div class="ecinfo"><div class="ecn" id="ec_psy"></div><div class="ecd" id="ec_psyd"></div></div><span>📞</span></a>
+  </div>
+  <div style="height:16px"></div>
+</div>
+</div>
+
+<!-- SOS MODAL -->
+<div class="sosmod" id="sosModal">
+  <div class="sosbox">
+    <div style="font-size:44px;margin-bottom:10px">🆘</div>
+    <div style="font-size:18px;font-weight:800;color:var(--dark);margin-bottom:6px" id="sos_mtit"></div>
+    <div style="font-size:13px;color:var(--mid);line-height:1.6" id="sos_mtxt"></div>
+    <div style="display:flex;gap:8px;margin-top:18px">
+      <button style="flex:1;padding:12px;border-radius:var(--r);border:none;background:#F0F4FF;color:var(--mid);font-weight:700;cursor:pointer;font-size:13px" id="sos_cancel" onclick="closeSOS()"></button>
+      <button style="flex:1;padding:12px;border-radius:var(--r);border:none;background:var(--sos);color:#fff;font-weight:700;cursor:pointer;font-size:13px" id="sos_call" onclick="callEm()"></button>
+    </div>
+  </div>
+</div>
+<script>
+const TR={ru:{tabs:['Главная','Тело','Осмотр','Счёт','Советы','Профиль','Карта'],greet_hi:'Добрый день 👋',greet_guest:'Добро пожаловать!',qc:['Карта тела','Осмотр','Риск-анализ','Советы'],qcs:['Отметьте симптом','ИИ-анализ','Оценка здоровья','Персональные'],qbs:['Интерактивно','Анализ','Ежедневно'],quicktips:'Быстрые советы',tips_chips:['Гидратация','Активность','Питание','Сон','Медитация'],snap:'Показатели',live:'Живые',vc_act:'Активность',vc_lvl:'уровень',vc_cond:'Состояния',vc_tr:'отслеж.',vc_al:'Аллергии',vc_li:'в списке',vc_ok:'В норме',bm_title:'Интерактивная карта тела',bm_badge:'Нажмите зону',bm_sub:'Нажмите на область тела для анализа симптомов.',zones:['ГОЛОВА','ГРУДЬ','ЖИВОТ','Л.РУКА','П.РУКА','Л.НОГА','П.НОГА'],bl:['Голова','Грудь','Живот','Руки','Ноги'],zlbl:['🧠 Голова','❤️ Грудь','🫃 Живот','💪 Лев. рука','💪 Пр. рука','🦵 Лев. нога','🦵 Пр. нога'],ck_title:'Проверка симптомов',ck_badge:'ИИ + Офлайн',ck_it:'Как вы себя чувствуете?',ck_is:'Выберите симптом для персонализированной проверки.',syms:['Грипп/Простуда','Температура','Боль в животе','Головная боль','Давление↑','Травма'],ri_title:'Анализ рисков',ri_badge:'По профилю',ns_title:'✅ Рекомендуемые шаги',sc_title:'Оценка здоровья',improve:'🎯 Улучшить оценку',sc_lbl:['🟢 Отлично','🟡 Хорошо','🟠 Удовл.','🔴 Требует внимания'],sc_setup:'Заполните профиль',hs_names:['Состав тела (ИМТ)','Физическая активность','Состояние здоровья','Полнота профиля'],sugs:['Увеличьте активность — 30 мин/день, 5 дней.','Работайте над нормальным ИМТ через диету.','Контролируйте хронические заболевания.','Заполните профиль для точной оценки.','Спите 7–9 часов каждую ночь.'],tp_title:'Персональные советы',tp_loading:'Генерация советов…',tc:['🌟 Все','🥗 Питание','🏃 Спорт','😴 Сон','🛡️ Профил.','🧘 Психол.'],tc_keys:['all','nutr','exer','sleep','prev','mental'],au_title:'Личный кабинет',au_desc:'Сохраните медданные и получите рекомендации.',signin:'Войти',reg:'Регистрация',f_email:'Email',f_pass:'Пароль',f_pass2:'Повторите пароль',f_name:'Имя',f_sname:'Фамилия',f_age:'Возраст',f_ht:'Рост см',f_wt:'Вес кг',f_gender:'Пол',f_act:'Активность',f_dis:'Заболевания',f_al:'Аллергии',f_meds:'Препараты',f_notes:'Заметки',sel:'Выберите…',g:['Мужской','Женский','Другой'],a:['Сидячий','Лёгкий (1–3/нед)','Умеренный (3–5)','Активный (6–7)','Очень активный'],ph_meas:'Физические показатели',ph_med:'История болезней',btn_add:'+ Добавить',btn_save:'💾 Сохранить профиль',btn_out:'Выйти',errs:['Заполните все поля','Неверный email','Пароль мин. 6 символов','Пароли не совпадают','Email уже зарегистрирован','Пользователь не найден','Неверный пароль'],ok_reg:'Аккаунт создан! Войдите.',ok_save:'Профиль сохранён!',map_search:'Поиск на карте…',map_hosp:'Больницы',map_loading:'Загрузка карты…',map_init:'Нажмите 📍 для поиска учреждений',map_loc:'Определение местоположения…',map_noloc:'Не удалось определить местоположение',map_srch:'Поиск медучреждений…',map_found:'найдено',map_facility:'Медучреждение',map_na:'Не указан',map_dir:'🗺 Маршрут',map_call:'📞 Позвонить',map_types:{hospital:'Больница',clinic:'Клиника',pharmacy:'Аптека',doctors:'Врач',health_centre:'Медцентр'},em_title:'Экстренный SOS',em_note:'Нажмите для подтверждения',em_contacts:'Экстренные контакты',ec:[['Скорая помощь','Медицинский вызов'],['Экстренные службы','Универсальный номер'],['Городские службы','Муниципальная поддержка'],['Психологическая помощь','Кризисная линия']],sos_mtit:'Вызвать экстренную?',sos_mtxt:'Будет совершён звонок на 112. Используйте только в экстренной ситуации.',sos_call:'📞 Звонить 112',btn_cancel:'Отмена',u_low:'✅ НИЗКАЯ СРОЧНОСТЬ',u_mod:'⚡ УМЕРЕННАЯ',u_urg:'🚨 СРОЧНО',r_low:'✅ Низкий риск',r_med:'⚡ Средний риск',r_high:'🚨 Высокий риск',based:'На основе симптомов',q_of:'из',disc:'Не заменяет консультацию врача.',bmi_st:['Недовес','Норма','Избыток веса','Ожирение'],act_st:['Низкая','Лёгкая','Хорошо'],back:'← Назад',reset:'✕ Сброс',again:'🔄 Повторить',newck:'🔄 Новая проверка',q_lbl:'Вопрос',done:'✅ Анализ завершён',ri_cond2:['Сезонная аллергия','Инфекция','Осложнение']},kz:{tabs:['Басты','Дене','Тексеру','Балл','Кеңес','Профиль','Карта'],greet_hi:'Қайырлы күн 👋',greet_guest:'Қош келдіңіз!',qc:['Дене картасы','Тексеру','Тәуекел','Кеңестер'],qcs:['Белгіні белгілеу','ЖИ-талдау','Денсаулық бағасы','Жеке кеңестер'],qbs:['Интерактив','Талдау','Күнделікті'],quicktips:'Жылдам кеңестер',tips_chips:['Сусыздану','Белсенділік','Тамақтану','Ұйқы','Медитация'],snap:'Көрсеткіштер',live:'Тікелей',vc_act:'Белсенділік',vc_lvl:'деңгей',vc_cond:'Жағдайлар',vc_tr:'бақыл.',vc_al:'Аллергиялар',vc_li:'тізімде',vc_ok:'Қалыпты',bm_title:'Интерактивті дене картасы',bm_badge:'Аймақты басыңыз',bm_sub:'Белгілерді талдау үшін дене аймағын басыңыз.',zones:['БАС','КЕУДЕ','ІШ','С.ҚОЛ','О.ҚОЛ','С.АЯҚ','О.АЯҚ'],bl:['Бас','Кеуде','Іш','Қолдар','Аяқтар'],zlbl:['🧠 Бас','❤️ Кеуде','🫃 Іш','💪 Сол қол','💪 Оң қол','🦵 Сол аяқ','🦵 Оң аяқ'],ck_title:'Белгілерді тексеру',ck_badge:'ЖИ + Офлайн',ck_it:'Өзіңізді қалай сезінесіз?',ck_is:'Жеке тексеруді бастау үшін белгіні таңдаңыз.',syms:['Тұмау/Суық','Қызу','Іш ауруы','Бас ауруы','Қысым↑','Жарақат'],ri_title:'Тәуекел талдауы',ri_badge:'Профиль бойынша',ns_title:'✅ Ұсынылатын қадамдар',sc_title:'Денсаулық бағасы',improve:'🎯 Бағаны жақсарту',sc_lbl:['🟢 Тамаша','🟡 Жақсы','🟠 Қанағат.','🔴 Назар қажет'],sc_setup:'Профильді толтырыңыз',hs_names:['Дене құрамы (ДБИ)','Физикалық белсенділік','Денсаулық жағдайы','Профиль толықтығы'],sugs:['Белсенділікті арттырыңыз — 30 мин/күн.','Дұрыс тамақтану арқылы ДБИ-ға жетіңіз.','Созылмалы аурулар мен емдеуді бақылаңыз.','Нақты баға алу үшін профильді толтырыңыз.','Күнде 7–9 сағат сапалы ұйқы.'],tp_title:'Жеке кеңестер',tp_loading:'Кеңестер жасалуда…',tc:['🌟 Барлығы','🥗 Тамақ','🏃 Спорт','😴 Ұйқы','🛡️ Профил.','🧘 Психол.'],tc_keys:['all','nutr','exer','sleep','prev','mental'],au_title:'Жеке кабинет',au_desc:'Медициналық деректеріңізді сақтаңыз.',signin:'Кіру',reg:'Тіркелу',f_email:'Email',f_pass:'Құпия сөз',f_pass2:'Растаңыз',f_name:'Аты',f_sname:'Тегі',f_age:'Жасы',f_ht:'Биіктік см',f_wt:'Салмақ кг',f_gender:'Жынысы',f_act:'Белсенділік',f_dis:'Аурулар',f_al:'Аллергиялар',f_meds:'Дәрілер',f_notes:'Ескертпелер',sel:'Таңдаңыз…',g:['Ер','Әйел','Басқа'],a:['Отырықшы','Жеңіл (1–3/апта)','Орташа (3–5)','Белсенді (6–7)','Өте белсенді'],ph_meas:'Физикалық көрсеткіштер',ph_med:'Аурулар тарихы',btn_add:'+ Қосу',btn_save:'💾 Профильді сақтау',btn_out:'Шығу',errs:['Барлық өрістерді толтырыңыз','Email дұрыс емес','Кем дегенде 6 таңба','Сөздер сәйкес емес','Email тіркелген','Пайдаланушы табылмады','Сөз дұрыс емес'],ok_reg:'Аккаунт жасалды! Кіріңіз.',ok_save:'Профиль сақталды!',map_search:'Картадан іздеу…',map_hosp:'Аурухана',map_loading:'Карта жүктелуде…',map_init:'Мекемелер іздеу үшін 📍 басыңыз',map_loc:'Орналасқан жер анықталуда…',map_noloc:'Орын анықталмады',map_srch:'Медициналық мекемелер ізделуде…',map_found:'табылды',map_facility:'Мед. мекеме',map_na:'Белгісіз',map_dir:'🗺 Бағыт',map_call:'📞 Қоңырау',map_types:{hospital:'Аурухана',clinic:'Клиника',pharmacy:'Дәріхана',doctors:'Дәрігер',health_centre:'Медорталық'},em_title:'Жедел SOS',em_note:'Растау үшін басыңыз',em_contacts:'Жедел байланыстар',ec:[['Жедел жәрдем','Медициналық шақыру'],['Жедел қызметтер','Жалпы нөмір'],['Қалалық қызметтер','Муниципалдық қолдау'],['Психологиялық көмек','Дағдарыс желісі']],sos_mtit:'Жедел шақыру?',sos_mtxt:'112-ге қоңырау шалынады. Тек шынайы жағдайда қолданыңыз.',sos_call:'📞 112 шалу',btn_cancel:'Болдырмау',u_low:'✅ ТӨМЕН',u_mod:'⚡ ОРТАША',u_urg:'🚨 ШҰҒЫЛ',r_low:'✅ Төмен тәуекел',r_med:'⚡ Орташа тәуекел',r_high:'🚨 Жоғары тәуекел',based:'Белгілер негізінде',q_of:'/',disc:'Кәсіби дәрігер кеңесін алмастырмайды.',bmi_st:['Тапшылық','Қалыпты','Артық салмақ','Семіздік'],act_st:['Төмен','Жеңіл','Жақсы'],back:'← Артқа',reset:'✕ Қайта',again:'🔄 Қайталау',newck:'🔄 Жаңа тексеру',q_lbl:'Сұрақ',done:'✅ Талдау аяқталды',ri_cond2:['Маусымдық аллергия','Инфекция','Асқыну']},en:{tabs:['Home','Body','Checker','Score','Tips','Profile','Map'],greet_hi:'Good day 👋',greet_guest:'Welcome!',qc:['Body Map','Symptom Check','Risk Analyzer','Health Tips'],qcs:['Tap to report','AI-powered','Health insights','Personalized'],qbs:['Interactive','Insights','Daily'],quicktips:'Quick Tips',tips_chips:['Hydration','Activity','Nutrition','Sleep','Mindfulness'],snap:'Health Snapshot',live:'Live',vc_act:'Activity',vc_lvl:'level',vc_cond:'Conditions',vc_tr:'tracked',vc_al:'Allergies',vc_li:'listed',vc_ok:'Normal',bm_title:'Interactive Body Map',bm_badge:'Tap a zone',bm_sub:'Tap a body region to analyze symptoms with AI.',zones:['HEAD','CHEST','ABDOMEN','L-ARM','R-ARM','L-LEG','R-LEG'],bl:['Head','Chest','Abdomen','Arms','Legs'],zlbl:['🧠 Head','❤️ Chest','🫃 Abdomen','💪 Left Arm','💪 Right Arm','🦵 Left Leg','🦵 Right Leg'],ck_title:'Symptom Checker',ck_badge:'AI + Offline',ck_it:'How are you feeling?',ck_is:'Select a symptom for a personalized check-up.',syms:['Flu / Cold','Fever','Stomach Pain','Headache','High BP','Injury'],ri_title:'Risk Analysis',ri_badge:'Based on profile',ns_title:'✅ Recommended next steps',sc_title:'Health Score',improve:'🎯 Improve your score',sc_lbl:['🟢 Excellent','🟡 Good','🟠 Fair','🔴 Needs Attention'],sc_setup:'Complete your profile',hs_names:['BMI & Body Composition','Physical Activity','Health Conditions','Profile Completeness'],sugs:['Increase activity — 30 min/day, 5 days/week.','Work toward healthy BMI with balanced diet.','Monitor chronic conditions and treatments.','Complete your profile for an accurate score.','Aim for 7–9 hours of sleep nightly.'],tp_title:'Personalized Tips',tp_loading:'Generating personalized tips…',tc:['🌟 All','🥗 Nutrition','🏃 Exercise','😴 Sleep','🛡️ Prevention','🧘 Mental'],tc_keys:['all','nutr','exer','sleep','prev','mental'],au_title:'My Account',au_desc:'Save your health data & get personalized insights.',signin:'Sign In',reg:'Register',f_email:'Email',f_pass:'Password',f_pass2:'Confirm Password',f_name:'First Name',f_sname:'Last Name',f_age:'Age',f_ht:'Height cm',f_wt:'Weight kg',f_gender:'Gender',f_act:'Activity Level',f_dis:'Chronic Diseases',f_al:'Allergies',f_meds:'Medications',f_notes:'Notes',sel:'Select…',g:['Male','Female','Other'],a:['Sedentary','Light (1–3/week)','Moderate (3–5)','Active (6–7)','Very Active'],ph_meas:'Physical Measurements',ph_med:'Medical History',btn_add:'+ Add',btn_save:'💾 Save Profile',btn_out:'Sign Out',errs:['Please fill all fields','Invalid email','Password must be 6+ chars','Passwords do not match','Email already registered','User not found','Wrong password'],ok_reg:'Account created! Sign in.',ok_save:'Profile saved!',map_search:'Search on map…',map_hosp:'Hospitals',map_loading:'Loading map…',map_init:'Press 📍 to find nearby facilities',map_loc:'Locating…',map_noloc:'Could not determine location',map_srch:'Searching medical facilities…',map_found:'found',map_facility:'Medical Facility',map_na:'Not listed',map_dir:'🗺 Directions',map_call:'📞 Call',map_types:{hospital:'Hospital',clinic:'Clinic',pharmacy:'Pharmacy',doctors:'Doctor',health_centre:'Health Centre'},em_title:'Emergency SOS',em_note:'Press to confirm',em_contacts:'Emergency Contacts',ec:[['Ambulance','Medical emergency'],['Emergency Services','Universal number'],['City Services','Municipal support'],['Psychological Help','Crisis hotline']],sos_mtit:'Call Emergency?',sos_mtxt:'This will call 112. Use only in a real emergency.',sos_call:'📞 Call 112',btn_cancel:'Cancel',u_low:'✅ LOW URGENCY',u_mod:'⚡ MODERATE',u_urg:'🚨 URGENT',r_low:'✅ Low Risk',r_med:'⚡ Medium Risk',r_high:'🚨 High Risk',based:'Based on symptoms',q_of:'of',disc:'Does not replace professional medical advice.',bmi_st:['Underweight','Normal','Overweight','Obese'],act_st:['Low','Light','Good'],back:'← Back',reset:'✕ Reset',again:'🔄 Try again',newck:'🔄 New Check',q_lbl:'Question',done:'✅ Analysis complete',ri_cond2:['Seasonal Allergy','Infection','Complication']}};
+function symData(key,l){const D={flu:{qs:[{q:{ru:'Сколько дней симптомы?',kz:'Белгілер қанша күн?',en:'How long have symptoms lasted?'},opts:{ru:['< 2 дней','2–5 дней','> 5 дней'],kz:['< 2 күн','2–5 күн','> 5 күн'],en:['< 2 days','2–5 days','> 5 days']}},{q:{ru:'Боль в горле?',kz:'Тамақ ауыруы?',en:'Sore throat?'},opts:{ru:['Да, слабая','Да, сильная','Нет'],kz:['Иә, жеңіл','Иә, күшті','Жоқ'],en:['Yes — mild','Yes — severe','No']}},{q:{ru:'Насморк/заложенность?',kz:'Мұрын ағуы?',en:'Runny or stuffy nose?'},opts:{ru:['Да','Нет'],kz:['Иә','Жоқ'],en:['Yes','No']}}],dx(a){return{condition:{ru:a[1]===1?'Грипп':'Простуда',kz:a[1]===1?'Тұмау':'Суық тию',en:a[1]===1?'Influenza':'Common Cold'}[l],urgency:a[1]===1||a[0]===2?'moderate':'mild',desc:{ru:'Вирусная инфекция. Отдых и обильное питьё — ключевые меры.',kz:'Вирустық инфекция. Тыныштық пен сұйықтық маңызды.',en:'Viral upper respiratory infection. Rest and hydration are key.'}[l],recs:{ru:['Отдых, 8+ стаканов воды/день','Тёплые напитки: бульон, чай','При t°>39.5°C — к врачу'],kz:['Тыныштық, 8+ стакан су','Жылы сусындар: сорпа, шай','t°>39.5°C болса — дәрігерге'],en:['Rest & 8+ glasses water/day','Warm liquids: broth, herbal tea','Temp >39.5°C — see a doctor']}[l]};}},fever:{qs:[{q:{ru:'Температура?',kz:'Температура?',en:'Temperature?'},opts:{ru:['37.5–38.5°C','38.5–39.5°C','> 39.5°C'],kz:['37.5–38.5°C','38.5–39.5°C','> 39.5°C'],en:['37.5–38.5°C (mild)','38.5–39.5°C (moderate)','> 39.5°C (high)']}},{q:{ru:'Как долго?',kz:'Қанша уақыт?',en:'Duration?'},opts:{ru:['< 24 часов','1–3 дня','> 3 дней'],kz:['< 24 сағат','1–3 күн','> 3 күн'],en:['< 24 hours','1–3 days','> 3 days']}},{q:{ru:'Другие симптомы?',kz:'Басқа белгілер?',en:'Other symptoms?'},opts:{ru:['Сыпь/ригидность шеи','Сильная головная боль','Усталость'],kz:['Бөртпе/мойын қатуы','Күшті бас ауруы','Шаршаушылық'],en:['Rash/stiff neck','Severe headache','Fatigue']}}],dx(a){return{condition:{ru:a[0]===2?'Высокая температура':'Умеренная температура',kz:a[0]===2?'Жоғары қызу':'Орташа қызу',en:a[0]===2?'High Fever':'Moderate Fever'}[l],urgency:a[0]===2||a[1]===2||a[2]===0?'urgent':'moderate',desc:{ru:'Организм борется с инфекцией.',kz:'Инфекцияға реакция.',en:'Your body is fighting infection.'}[l],recs:{ru:['Парацетамол/ибупрофен по инструкции','Прохладный компресс','t°> 40°C — вызовите скорую'],kz:['Парацетамол/ибупрофен','Суық компресс','t°> 40°C — жедел жәрдем'],en:['Paracetamol/ibuprofen as directed','Cool cloth to forehead','Temp >40°C — call 103']}[l]};}},stomach:{qs:[{q:{ru:'Где боль?',kz:'Ауру қайда?',en:'Pain location?'},opts:{ru:['Верхний живот','Нижний правый','Нижний левый','Весь живот'],kz:['Жоғарғы іш','Төменгі оң','Төменгі сол','Іш бойы'],en:['Upper abdomen','Lower right','Lower left','All over']}},{q:{ru:'Интенсивность?',kz:'Қарқындылық?',en:'Intensity?'},opts:{ru:['Слабая','Умеренная','Сильная'],kz:['Жеңіл','Орташа','Күшті'],en:['Mild','Moderate','Severe']}},{q:{ru:'Тошнота/рвота?',kz:'Жүрек айнуы?',en:'Nausea/vomiting?'},opts:{ru:['Да','Нет'],kz:['Иә','Жоқ'],en:['Yes','No']}}],dx(a){return{condition:{ru:a[0]===1?'⚠️ Возможный аппендицит':'Гастрит',kz:a[0]===1?'⚠️ Аппендицит мүмкін':'Гастрит',en:a[0]===1?'⚠️ Possible Appendicitis':'Gastritis'}[l],urgency:a[0]===1||a[1]===2?'urgent':'mild',desc:{ru:'Боль внизу справа + температура = возможный аппендицит.',kz:'Оң жақ төменгі ауру + қызу = аппендицит.',en:'Lower right pain + fever may indicate appendicitis.'}[l],recs:{ru:['Не ешьте до улучшения','Маленькие глотки воды','Боль справа + t° = скорую'],kz:['Жақсарғанша тамақ жемеңіз','Кішкене ұрттап су','Оң жақ ауру + қызу = жедел жәрдем'],en:['Avoid eating until improved','Small sips of water','Lower right pain + fever = call 103']}[l]};}},headache:{qs:[{q:{ru:'Характер боли?',kz:'Ауру сипаты?',en:'Headache type?'},opts:{ru:['Пульсирующая','Давление','Внезапная сильная'],kz:['Пульсациялаушы','Қысым','Кенеттен күшті'],en:['Throbbing/pulsating','Pressure/tightness','Sudden severe']}},{q:{ru:'Интенсивность?',kz:'Қарқындылық?',en:'Intensity?'},opts:{ru:['Слабая','Умеренная','Сильная'],kz:['Жеңіл','Орташа','Күшті'],en:['Mild','Moderate','Severe']}},{q:{ru:'Нарушение зрения/ригидность шеи?',kz:'Көру бұзылысы?',en:'Vision changes or neck stiffness?'},opts:{ru:['Да','Нет'],kz:['Иә','Жоқ'],en:['Yes','No']}}],dx(a){return{condition:{ru:a[0]===2?'⚠️ Громовая боль':a[0]===0?'Мигрень':'Головная боль напряжения',kz:a[0]===2?'⚠️ Найзағай бас ауруы':a[0]===0?'Мигрень':'Шиеленіс бас ауруы',en:a[0]===2?'⚠️ Thunderclap Headache':a[0]===0?'Migraine':'Tension Headache'}[l],urgency:a[0]===2||a[2]===0?'urgent':a[1]===2?'moderate':'mild',desc:{ru:'Внезапная сильная боль может указывать на серьёзное состояние.',kz:'Кенеттен күшті ауру ауыр жағдайды білдіруі мүмкін.',en:'Sudden severe headache may indicate a serious condition.'}[l],recs:{ru:['Тихое тёмное место','Обильное питьё','Внезапная боль = скорую'],kz:['Тыныш, қараңғы бөлме','Мол сұйықтық','Кенеттен ауру = жедел жәрдем'],en:['Rest in a dark quiet room','Stay hydrated','Sudden worst headache = call 112']}[l]};}},bp:{qs:[{q:{ru:'Ваше давление?',kz:'Қысымыңыз?',en:'BP reading?'},opts:{ru:['>140/90','>180/110','Неизвестно'],kz:['>140/90','>180/110','Белгісіз'],en:['>140/90','>180/110','Unknown']}},{q:{ru:'Симптомы?',kz:'Белгілер?',en:'Symptoms?'},opts:{ru:['Боль в груди/одышка','Сильная головная боль','Головокружение','Нет'],kz:['Кеуде ауруы/ентігу','Күшті бас ауруы','Бас айналу','Жоқ'],en:['Chest pain/shortness of breath','Severe headache/vision changes','Dizziness','None']}},{q:{ru:'Принимаете лекарства?',kz:'Дәрі ішесіз бе?',en:'Taking medication?'},opts:{ru:['Да, регулярно','Пропускал','Нет'],kz:['Иә, үнемі','Өткіздім','Жоқ'],en:['Yes, regularly','Yes, missed doses','No']}}],dx(a){return{condition:{ru:a[0]===1||a[1]===0?'🚨 Гипертонический криз':'Повышенное давление',kz:a[0]===1||a[1]===0?'🚨 Гипертониялық криз':'Жоғары қысым',en:a[0]===1||a[1]===0?'🚨 Hypertensive Crisis':'Elevated BP'}[l],urgency:a[0]===1||a[1]===0?'urgent':'moderate',desc:{ru:'Высокое давление может вызвать серьёзные осложнения.',kz:'Жоғары қысым ауыр асқынуларға әкелуі мүмкін.',en:'High blood pressure can cause serious complications.'}[l],recs:{ru:['>180/110+симптомы = 112','Принимайте лекарства регулярно','Снизьте соль и алкоголь'],kz:['>180/110+белгілер = 112','Дәрілерді үнемі қабылдаңыз','Тұзды азайтыңыз'],en:['BP >180/110 + symptoms = call 112','Take meds consistently','Reduce salt and alcohol']}[l]};}},injury:{qs:[{q:{ru:'Тип травмы?',kz:'Жарақат түрі?',en:'Injury type?'},opts:{ru:['Порез/ссадина','Ушиб/растяжение','Ожог'],kz:['Кесік/сыдырылу','Соқты/созылу','Күю'],en:['Cut or abrasion','Bruise or sprain','Burn']}},{q:{ru:'Тяжесть?',kz:'Ауырлық?',en:'Severity?'},opts:{ru:['Лёгкая','Умеренная','Кровь не останавливается'],kz:['Жеңіл','Орташа','Қан тоқтамайды'],en:['Minor','Moderate','Severe — won\'t stop bleeding']}},{q:{ru:'Рана чистая?',kz:'Жара таза ма?',en:'Wound clean?'},opts:{ru:['Да','Нет','Не знаю'],kz:['Иә','Жоқ','Білмеймін'],en:['Yes','No','Unsure']}}],dx(a){return{condition:{ru:a[1]===2?'🚨 Серьёзная травма':a[0]===2?'Ожог':'Мелкая травма',kz:a[1]===2?'🚨 Ауыр жарақат':a[0]===2?'Күю':'Ұсақ жарақат',en:a[1]===2?'🚨 Serious Injury':a[0]===2?'Minor Burn':'Minor Wound'}[l],urgency:a[1]===2?'urgent':'mild',desc:{ru:'Большинство мелких травм лечатся дома при правильной первой помощи.',kz:'Ұсақ жарақаттар дұрыс алғашқы көмекпен үйде емделеді.',en:'Most minor injuries can be treated at home with proper first aid.'}[l],recs:{ru:['Остановите кровь чистой тканью','Промойте рану водой','При ожоге: вода 10–20 мин'],kz:['Таза матамен қанды тоқтатыңыз','Жараны сумен жуыңыз','Күйікте: су 10–20 мин'],en:['Apply pressure to stop bleeding','Clean wound with water','Burns: cool water 10–20 min']}[l]};}}};return D[key];}
+function zoneData(zid,l){const Z={head:{qs:[{q:{ru:'Где дискомфорт?',kz:'Ыңғайсыздық қайда?',en:'Where is the discomfort?'},opts:{ru:['Головная боль','Боль в глазах','Боль в ухе','Ригидность шеи','Головокружение'],kz:['Бас ауруы','Көз ауруы','Құлақ ауруы','Мойын қатуы','Бас айналу'],en:['Headache/pressure','Eye pain','Ear pain','Neck stiffness','Dizziness']}},{q:{ru:'Интенсивность (1–5)?',kz:'Қарқындылық (1–5)?',en:'Severity (1–5)?'},opts:{ru:['1 – Слабая','2','3 – Умеренная','4','5 – Невыносимая'],kz:['1 – Жеңіл','2','3 – Орташа','4','5 – Шыдаусыз'],en:['1 – Mild','2','3 – Moderate','4','5 – Unbearable']}},{q:{ru:'Другие симптомы?',kz:'Басқа белгілер?',en:'Other symptoms?'},opts:{ru:['Температура','Тошнота','Светобоязнь','Нет'],kz:['Қызу','Жүрек айну','Жарыққа сезімталдық','Жоқ'],en:['Fever','Nausea','Light sensitivity','None']}}],dx(a){const u=a[1]>=3||a[2]===2;return{condition:{ru:u?'Тяжёлая мигрень':'Головная боль напряжения',kz:u?'Ауыр мигрень':'Шиеленіс бас ауруы',en:u?'Severe Migraine':'Tension Headache'}[l],urgency:a[0]===3||a[1]===4?'urgent':u?'moderate':'mild',desc:{ru:'Боль в голове и шее.',kz:'Бас пен мойын ауруы.',en:'Head and neck pain.'}[l],recs:{ru:['Отдых в тёмном тихом месте','Обильное питьё','Ригидность шеи+температура = 112'],kz:['Тыныш бөлме','Мол сұйықтық','Мойын қатуы+қызу = 112'],en:['Rest in a dark quiet room','Stay hydrated','Stiff neck+fever = call 112']}[l]};}},chest:{qs:[{q:{ru:'Ощущение в груди?',kz:'Кеудедегі сезім?',en:'Chest sensation?'},opts:{ru:['Сжимающая боль','Острая боль','Изжога','Сердцебиение','Одышка'],kz:['Қысым','Өткір ауру','Өртену','Жүрек соғысы','Ентігу'],en:['Tight/squeezing','Sharp stabbing','Heartburn','Palpitations','Shortness of breath']}},{q:{ru:'Боль отдаёт?',kz:'Ауру берілуде ме?',en:'Does pain radiate?'},opts:{ru:['В левую руку','В челюсть/спину','Нет'],kz:['Сол қолға','Жақ/арқаға','Жоқ'],en:['Left arm','Jaw or back','No']}},{q:{ru:'Начало?',kz:'Басталуы?',en:'Onset?'},opts:{ru:['Внезапное острое','Постепенное','Давно'],kz:['Кенеттен','Ақырындап','Бұрыннан'],en:['Sudden & severe','Gradual','Ongoing']}}],dx(a){const c=a[0]===0||a[1]===0||a[1]===1;return{condition:{ru:c?'⚠️ Возможный инфаркт':a[0]===2?'Кислотный рефлюкс':'Аритмия',kz:c?'⚠️ Инфаркт мүмкін':a[0]===2?'Қышқыл рефлюкс':'Аритмия',en:c?'⚠️ Possible Cardiac Event':a[0]===2?'Acid Reflux':'Arrhythmia'}[l],urgency:c||a[2]===0?'urgent':'moderate',desc:{ru:'Боль в груди с отдачей может указывать на инфаркт.',kz:'Кеуде ауруы инфаркт белгісі болуы мүмкін.',en:'Chest pain with radiation may indicate a heart attack.'}[l],recs:{ru:c?['ПОЗВОНИТЕ 103 или 112','Сядьте, сохраняйте спокойствие']:['Избегайте острой пищи','При ухудшении — к врачу'],kz:c?['103 НЕМЕСЕ 112 ШАЛЫҢЫЗ','Отырыңыз, сабырлы болыңыз']:['Ащы тамақты болдырмаңыз','Нашарласа — дәрігерге'],en:c?['CALL 103 or 112 IMMEDIATELY','Sit down, stay calm']:['Avoid spicy food and stress','If worse — seek medical care']}[l]};}},stomach:{qs:[{q:{ru:'Где боль?',kz:'Ауру қайда?',en:'Pain location?'},opts:{ru:['Верхний центр','Нижний правый','Нижний левый','Весь живот'],kz:['Жоғарғы орта','Төменгі оң','Төменгі сол','Іш бойы'],en:['Upper center','Lower right','Lower left','Entire abdomen']}},{q:{ru:'Тип боли?',kz:'Ауру түрі?',en:'Pain type?'},opts:{ru:['Тупая','Острая','Схваткообразная','Вздутие'],kz:['Қарсы','Өткір','Тырысқақ','Кебу'],en:['Dull & constant','Sharp','Cramping','Bloating']}},{q:{ru:'Доп. симптомы?',kz:'Қосымша белгілер?',en:'Other symptoms?'},opts:{ru:['Тошнота/рвота','Диарея','Температура','Нет'],kz:['Жүрек айну/құсу','Іш өту','Қызу','Жоқ'],en:['Nausea/vomiting','Diarrhea','Fever','None']}}],dx(a){const ap=a[0]===1;return{condition:{ru:ap?'⚠️ Возможный аппендицит':'Боль в животе',kz:ap?'⚠️ Аппендицит мүмкін':'Іш ауруы',en:ap?'⚠️ Possible Appendicitis':'Abdominal Pain'}[l],urgency:ap||a[1]===1?'urgent':'moderate',desc:{ru:'Боль в правом нижнем боку + температура = аппендицит.',kz:'Оң жақ төменгі ауру + қызу = аппендицит.',en:'Lower right pain + fever may indicate appendicitis.'}[l],recs:{ru:ap?['Немедленно в скорую','Не ешьте и не пейте']:['Лёгкая диета','Жидкости'],kz:ap?['Жедел жәрдемге дереу','Тамақ пен сусын ішпеңіз']:['Жеңіл диета','Сусын'],en:ap?['Go to emergency room NOW','Do NOT eat or drink']:['Bland diet','Fluids']}[l]};}},larm:{qs:[{q:{ru:'Тип боли?',kz:'Ауру түрі?',en:'Type of pain?'},opts:{ru:['Ноющая','Острая','Онемение','Слабость','Отёк'],kz:['Сыздау','Өткір','Ұйып қалу','Әлсіздік','Ісіну'],en:['Aching','Sharp','Numbness','Weakness','Swelling']}},{q:{ru:'Сопровождается болью в груди?',kz:'Кеуде ауруымен бірге ме?',en:'Accompanied by chest pain?'},opts:{ru:['Да','Нет'],kz:['Иә','Жоқ'],en:['Yes','No']}},{q:{ru:'Была травма?',kz:'Жарақат болды ма?',en:'Recent injury?'},opts:{ru:['Да','Нет'],kz:['Иә','Жоқ'],en:['Yes','No']}}],dx(a){const c=a[1]===0;return{condition:{ru:c?'⚠️ Боль от сердца?':'Мышечная боль',kz:c?'⚠️ Жүрек ауруы?':'Бұлшықет ауруы',en:c?'⚠️ Cardiac Referred Pain?':'Musculoskeletal Pain'}[l],urgency:c?'urgent':'mild',desc:{ru:'Боль в левой руке + грудь = тревожный признак сердечного приступа.',kz:'Сол қол + кеуде ауруы = жүрек инфарктының белгісі.',en:'Left arm pain with chest pain is a cardiac warning sign.'}[l],recs:{ru:c?['Позвоните 112 немедленно']:['RICE: покой, лёд, фиксация'],kz:c?['112 дереу шалыңыз']:['RICE: тыныштық, мұз'],en:c?['Call 112 immediately']:['RICE: rest, ice, compression']}[l]};}},rarm:{qs:[{q:{ru:'Тип боли?',kz:'Ауру түрі?',en:'Type?'},opts:{ru:['Ноющая','Острая','Онемение','Слабость','Отёк'],kz:['Сыздау','Өткір','Ұйып қалу','Әлсіздік','Ісіну'],en:['Aching','Sharp','Numbness','Weakness','Swelling']}},{q:{ru:'Была травма?',kz:'Жарақат болды ма?',en:'Recent injury?'},opts:{ru:['Да','Нет'],kz:['Иә','Жоқ'],en:['Yes','No']}},{q:{ru:'Уровень боли?',kz:'Ауру деңгейі?',en:'Pain level?'},opts:{ru:['Слабая','Умеренная','Сильная'],kz:['Жеңіл','Орташа','Күшті'],en:['Mild','Moderate','Severe']}}],dx(a){return{condition:{ru:a[0]===2?'Защемление нерва':'Мышечная боль',kz:a[0]===2?'Нерв қысылуы':'Бұлшықет ауруы',en:a[0]===2?'Nerve Compression':'Musculoskeletal Pain'}[l],urgency:a[2]===2?'moderate':'mild',desc:{ru:'Боль в правой руке — чаще мышечная или нервная.',kz:'Оң қол ауруы бұлшықет немесе жүйке болуы мүмкін.',en:'Right arm pain is usually musculoskeletal.'}[l],recs:{ru:['Отдых и лёд','Онемение/слабость — к неврологу'],kz:['Тыныштық пен мұз','Ұйып қалу — невропатологқа'],en:['Rest and ice','Numbness — see a neurologist']}[l]};}},lleg:{qs:[{q:{ru:'Тип боли?',kz:'Ауру түрі?',en:'Type?'},opts:{ru:['Судорога','Боль в суставе','Отёк+тепло','Онемение','Ишиас'],kz:['Тырысу','Буын ауруы','Ісіну+жылу','Ұйып қалу','Ишиас'],en:['Cramp','Joint pain','Swelling/warmth','Numbness','Sciatica']}},{q:{ru:'Где именно?',kz:'Қайда дәл?',en:'Location?'},opts:{ru:['Бедро','Колено','Икра','Голеностоп'],kz:['Сан','Тізе','Балтыр','Балақ'],en:['Thigh','Knee','Calf','Ankle']}},{q:{ru:'Как давно?',kz:'Қашаннан?',en:'Duration?'},opts:{ru:['< 1 часа','1–3 дня','> недели'],kz:['< 1 сағат','1–3 күн','> апта'],en:['< 1 hour','1–3 days','> a week']}}],dx(a){const dvt=a[0]===2;return{condition:{ru:dvt?'⚠️ Возможный тромбоз':a[0]===4?'Ишиас':'Мышечная боль',kz:dvt?'⚠️ Тромбоз мүмкін':'Бұлшықет ауруы',en:dvt?'⚠️ Possible DVT':'Musculoskeletal Pain'}[l],urgency:dvt?'urgent':'mild',desc:{ru:'Отёк+тепло в икре — возможный тромбоз.',kz:'Балтыр ісінуі+жылу — тромбоз болуы мүмкін.',en:'Calf swelling+warmth may indicate deep vein thrombosis.'}[l],recs:{ru:dvt?['Срочно к врачу','Не массировать']:['Растяжка и отдых'],kz:dvt?['Дереу дәрігерге','Массаж жасамаңыз']:['Созылу және тыныштық'],en:dvt?['Seek emergency care','Do NOT massage']:['Stretch and rest']}[l]};}},rleg:{qs:[{q:{ru:'Тип боли?',kz:'Ауру түрі?',en:'Type?'},opts:{ru:['Судорога','Боль в суставе','Отёк+тепло','Онемение','Ишиас'],kz:['Тырысу','Буын ауруы','Ісіну+жылу','Ұйып қалу','Ишиас'],en:['Cramp','Joint pain','Swelling/warmth','Numbness','Sciatica']}},{q:{ru:'Где именно?',kz:'Қайда дәл?',en:'Location?'},opts:{ru:['Бедро','Колено','Икра','Голеностоп'],kz:['Сан','Тізе','Балтыр','Балақ'],en:['Thigh','Knee','Calf','Ankle']}},{q:{ru:'Как давно?',kz:'Қашаннан?',en:'Duration?'},opts:{ru:['< 1 часа','1–3 дня','> недели'],kz:['< 1 сағат','1–3 күн','> апта'],en:['< 1 hour','1–3 days','> a week']}}],dx(a){const dvt=a[0]===2;return{condition:{ru:dvt?'⚠️ Возможный тромбоз':'Мышечная боль',kz:dvt?'⚠️ Тромбоз мүмкін':'Бұлшықет ауруы',en:dvt?'⚠️ Possible DVT':'Musculoskeletal Pain'}[l],urgency:dvt?'urgent':'mild',desc:{ru:'Отёк+тепло — возможный тромбоз.',kz:'Ісіну+жылу — тромбоз.',en:'Calf swelling+warmth may indicate DVT.'}[l],recs:{ru:dvt?['Экстренная помощь']:['Отдых'],kz:dvt?['Жедел жәрдем']:['Тыныштық'],en:dvt?['Emergency care']:['Rest']}[l]};}}};return Z[zid];}
+let L='ru',U=null,tags={dis:[],al:[],med:[]},ckSt={sym:null,step:0,ans:[]},bSt={zone:null,step:0,ans:[]};
+let mapReady=false,mapInst=null,uMarker=null,hMarkers=[];
+const DB='hb4u',SE='hb4s';
+const gDB=()=>{try{return JSON.parse(localStorage.getItem(DB)||'{}')}catch{return{}}};
+const sDB=d=>localStorage.setItem(DB,JSON.stringify(d));
+const gSes=()=>{try{return JSON.parse(localStorage.getItem(SE)||'null')}catch{return null}};
+const sSes=e=>localStorage.setItem(SE,JSON.stringify(e));
+const cSes=()=>localStorage.removeItem(SE);
+const hash=p=>{let h=0;for(let c of p){h=((h<<5)-h)+c.charCodeAt(0);h|=0;}return h.toString(36)};
+const vemail=e=>/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e);
+const T=k=>TR[L]&&TR[L][k]!==undefined?TR[L][k]:(TR['en'][k]||'');
+function applyT(){const t=T;['home','body','check','score','tips','prof','map'].forEach((id,i)=>{const el=document.getElementById('tl_'+id);if(el)el.textContent=t('tabs')[i]||'';});setText('g_hi',t('greet_hi'));setText('g_name',(U?U.name+' '+U.surname:t('greet_guest'))+' 👋');setTexts(['qc_body','qc_check','qc_risk','qc_tips'],t('qc'));setTexts(['qcs_body','qcs_check','qcs_risk','qcs_tips'],t('qcs'));setText('qb_body',t('qbs')[0]);setText('qb_insights',t('qbs')[1]);setText('qb_daily',t('qbs')[2]);setText('h_quicktips',t('quicktips'));setTexts(['tip_h','tip_a','tip_n','tip_s','tip_m'],t('tips_chips'));setText('h_snap',t('snap'));setText('h_live',t('live'));setText('vc_act',t('vc_act'));setText('vc_lvl',t('vc_lvl'));setText('vc_cond',t('vc_cond'));setText('vc_tr',t('vc_tr'));setText('vc_al',t('vc_al'));setText('vc_li',t('vc_li'));setText('vc_ok1',t('vc_ok'));setText('vc_ok2',t('vc_ok'));setText('bm_title',t('bm_title'));setText('bm_badge',t('bm_badge'));setText('bm_sub',t('bm_sub'));for(let i=0;i<7;i++){const el=document.getElementById('zt'+i);if(el)el.textContent=t('zones')[i]||'';}setTexts(['bl_head','bl_chest','bl_stomach','bl_arms','bl_legs'],t('bl'));setText('ck_title',t('ck_title'));setText('ck_badge',t('ck_badge'));setText('ck_introtit',t('ck_it'));setText('ck_introsub',t('ck_is'));buildCkGrid();setText('ri_title',t('ri_title'));setText('ri_badge',t('ri_badge'));setText('ns_title',t('ns_title'));setText('sc_title',t('sc_title'));setText('sc_improve',t('improve'));setText('tp_title',t('tp_title'));setText('tp_loading',t('tp_loading'));buildTipCats();setText('au_title',t('au_title'));setText('au_desc',t('au_desc'));setText('aSignIn',t('signin'));setText('aReg',t('reg'));setTexts(['f_email1','f_email2'],Array(2).fill(t('f_email')));setTexts(['f_pass1','f_pass2'],Array(2).fill(t('f_pass')));setText('f_pass3',t('f_pass2'));setText('f_name1',t('f_name'));setText('f_sname1',t('f_sname'));setText('btn_login',t('signin'));setText('btn_reg',t('reg'));setText('btn_out',t('btn_out'));setText('btn_save',t('btn_save'));setTexts(['btn_add1','btn_add2','btn_add3'],Array(3).fill(t('btn_add')));setText('ph_meas',t('ph_meas'));setText('ph_med',t('ph_med'));setText('f_age',t('f_age'));setText('f_ht',t('f_ht'));setText('f_wt',t('f_wt'));setText('f_gender',t('f_gender'));setText('f_act',t('f_act'));setText('f_dis',t('f_dis'));setText('f_al',t('f_al'));setText('f_meds',t('f_meds'));setText('f_notes',t('f_notes'));setText('ps_agelbl',t('f_age'));setVal('sel_opt',t('sel'));['g_male','g_female','g_other'].forEach((id,i)=>setVal(id,t('g')[i]||''));setVal('a_sel',t('sel'));['a_sed','a_light','a_mod','a_act','a_vact'].forEach((id,i)=>setVal(id,t('a')[i]||''));setText('btn_hosp',t('map_hosp'));setText('map_loading',t('map_loading'));const ms=document.getElementById('mSearch');if(ms)ms.placeholder=t('map_search');setMapStat(t('map_init'),hMarkers.length);const ec=t('ec');['amb','em','city','psy'].forEach((k,i)=>{setText('ec_'+k,ec[i][0]);setText('ec_'+k+'d',ec[i][1]);});setText('em_title',t('em_title'));setText('em_title2',t('em_title'));setText('em_note',t('em_note'));setText('em_contacts',t('em_contacts'));setText('sos_mtit',t('sos_mtit'));setText('sos_mtxt',t('sos_mtxt'));setText('sos_call',t('sos_call'));setText('sos_cancel',t('btn_cancel'));renderScoreTab();updateHome();}
+function setText(id,v){const e=document.getElementById(id);if(e)e.textContent=v||'';}
+function setTexts(ids,arr){ids.forEach((id,i)=>setText(id,arr[i]||''));}
+function setVal(id,v){const e=document.getElementById(id);if(e)e.textContent=v||'';}
+function setLang(l,btn){L=l;document.querySelectorAll('.lang-b').forEach(b=>b.classList.remove('active'));if(btn)btn.classList.add('active');applyT();}
+function goTab(id,btn){document.querySelectorAll('.tab').forEach(b=>b.classList.remove('active'));document.querySelectorAll('.pane').forEach(p=>{if(p.id==='pane-map'){p.style.display='none';p.classList.remove('active');}else{p.classList.remove('active');}});if(btn)btn.classList.add('active');else{const tabs=['home','body','check','score','tips','profile','map','emer'];const idx=tabs.indexOf(id);if(idx>=0)document.querySelectorAll('.tab')[idx].classList.add('active');}if(id==='map'){const p=document.getElementById('pane-map');p.style.display='flex';p.classList.add('active');setTimeout(()=>initOrRefreshMap(),200);}else{document.getElementById('pane-'+id).classList.add('active');}if(id==='score')setTimeout(renderScoreTab,80);if(id==='home')updateHome();if(id==='tips'){buildTipCats();setTimeout(()=>loadTips('all'),100);}}
+function updOnline(){document.getElementById('odot').style.background=navigator.onLine?'#4DD9C0':'#F87BB8';}
+window.addEventListener('online',updOnline);window.addEventListener('offline',updOnline);updOnline();
+function authTab(m){document.getElementById('aSignIn').classList.toggle('active',m==='login');document.getElementById('aReg').classList.toggle('active',m==='reg');document.getElementById('loginF').style.display=m==='login'?'block':'none';document.getElementById('regF').style.display=m==='reg'?'block':'none';}
+function togglePw(id,btn){const i=document.getElementById(id);i.type=i.type==='password'?'text':'password';btn.textContent=i.type==='password'?'👁':'🙈';}
+function showE(id,idx){const e=document.getElementById(id);if(e){e.textContent=T('errs')[idx]||'Error';e.className='err on';}}
+function showO(id,key){const e=document.getElementById(id);if(e){e.textContent=T(key);e.className='ok on';}}
+function doLogin(){const em=document.getElementById('lEmail').value.trim(),pw=document.getElementById('lPass').value;document.getElementById('lErr').className='err';if(!em||!pw){showE('lErr',0);return;}if(!vemail(em)){showE('lErr',1);return;}const db=gDB();if(!db[em]){showE('lErr',5);return;}if(db[em].pw!==hash(pw)){showE('lErr',6);return;}sSes(em);loadUser(em);}
+function doRegister(){const nm=document.getElementById('rName').value.trim(),sn=document.getElementById('rSurname').value.trim(),em=document.getElementById('rEmail').value.trim(),pw=document.getElementById('rPass').value,pw2=document.getElementById('rPass2').value;document.getElementById('rErr').className='err';if(!nm||!sn||!em||!pw){showE('rErr',0);return;}if(!vemail(em)){showE('rErr',1);return;}if(pw.length<6){showE('rErr',2);return;}if(pw!==pw2){showE('rErr',3);return;}const db=gDB();if(db[em]){showE('rErr',4);return;}db[em]={name:nm,surname:sn,email:em,pw:hash(pw),reg:new Date().toISOString(),age:'',ht:'',wt:'',gender:'',act:'',dis:[],al:[],med:[],notes:''};sDB(db);showO('rErr','ok_reg');setTimeout(()=>authTab('login'),1200);}
+function doLogout(){cSes();U=null;document.getElementById('authV').style.display='block';document.getElementById('profV').style.display='none';updateHome();}
+function loadUser(em){const db=gDB();U=db[em];document.getElementById('authV').style.display='none';document.getElementById('profV').style.display='block';setText('pNm',U.name+' '+U.surname);setText('pEm',U.email);document.getElementById('pAv').textContent=U.name[0].toUpperCase();document.getElementById('pAge').value=U.age||'';document.getElementById('pHt').value=U.ht||'';document.getElementById('pWt').value=U.wt||'';document.getElementById('pGender').value=U.gender||'';document.getElementById('pAct').value=U.act||'';document.getElementById('pNotes').value=U.notes||'';tags.dis=[...(U.dis||[])];tags.al=[...(U.al||[])];tags.med=[...(U.med||[])];renderTags();updatePStats();updateHome();renderScoreTab();}
+function addTag(t){const ids={dis:'disInp',al:'alInp',med:'medInp'};const v=document.getElementById(ids[t]).value.trim();if(v&&!tags[t].includes(v)){tags[t].push(v);renderTags();}document.getElementById(ids[t]).value='';}
+function removeTag(t,i){tags[t].splice(i,1);renderTags();}
+function renderTags(){const lids={dis:'disTags',al:'alTags',med:'medTags'};Object.keys(lids).forEach(t=>{document.getElementById(lids[t]).innerHTML=tags[t].map((v,i)=>`<span class="tag" onclick="removeTag('${t}',${i})">${v}</span>`).join('');});}
+function onPInput(){if(U)updBMI();}
+function updBMI(){const h=parseFloat(document.getElementById('pHt').value),w=parseFloat(document.getElementById('pWt').value);if(h>0&&w>0){const bmi=(w/((h/100)**2)).toFixed(1);setText('ps_bmi',bmi);setText('vBMI',bmi);const i=bmi<18.5?0:bmi<25?1:bmi<30?2:3;const cls=['vs-warn','vs-ok','vs-warn','vs-bad'][i];const vbs=document.getElementById('vBMIs');if(vbs){vbs.textContent=T('bmi_st')[i];vbs.className='vs '+cls;}}}
+function updatePStats(){updBMI();if(U&&U.age)setText('ps_age',U.age);const sc=calcScore();setText('ps_sc',sc);setText('hScore',sc);if(U&&U.act){const am={sedentary:0,light:1,moderate:2,active:2,very_active:2};const ac=['vs-bad','vs-warn','vs-ok'];const idx=am[U.act]||0;setText('vAct',T('act_st')[idx]);const vas=document.getElementById('vActS');if(vas){vas.textContent=T('vc_ok');vas.className='vs '+ac[idx];}}setText('vCond',tags.dis.length);setText('vAll',tags.al.length);}
+function saveProf(){if(!U)return;const db=gDB(),em=gSes();Object.assign(db[em],{age:document.getElementById('pAge').value,ht:document.getElementById('pHt').value,wt:document.getElementById('pWt').value,gender:document.getElementById('pGender').value,act:document.getElementById('pAct').value,dis:[...tags.dis],al:[...tags.al],med:[...tags.med],notes:document.getElementById('pNotes').value});sDB(db);U=db[em];showO('pOk','ok_save');setTimeout(()=>{const e=document.getElementById('pOk');if(e)e.className='ok';},3000);updatePStats();updateHome();renderScoreTab();}
+function calcScore(){if(!U)return 0;let s=50;const h=parseFloat(U.ht||0),w=parseFloat(U.wt||0);if(h>0&&w>0){const b=w/((h/100)**2);s+=b>=18.5&&b<25?15:b>=25&&b<30?5:-5;}const am={sedentary:-5,light:5,moderate:15,active:20,very_active:18};if(U.act)s+=(am[U.act]||0);if(tags.dis.length===0)s+=10;else s-=Math.min(tags.dis.length*5,20);if(tags.al.length===0)s+=5;return Math.max(0,Math.min(100,Math.round(s)));}
+function renderScoreTab(){const sc=U?calcScore():0;setText('scBig',sc||'--');setText('hScore',sc||'--');const li=sc>=80?0:sc>=60?1:sc>=40?2:3;const lbl=U?T('sc_lbl')[li]:T('sc_setup');setText('scLbl',lbl);const rd=188.5;const rEl=document.getElementById('ringDash');if(rEl)rEl.style.strokeDashoffset=U?rd-(rd*sc/100):rd;const ad=220;const aEl=document.getElementById('scArc');if(aEl)aEl.style.strokeDashoffset=U?ad-(ad*sc/100):ad;setText('ringStatus',lbl);setText('ringDesc',U?`${sc}/100.`:'');const h=parseFloat(U?.ht||0),w=parseFloat(U?.wt||0);const bmi=h>0&&w>0?w/((h/100)**2):0;const bmiS=bmi>=18.5&&bmi<25?100:bmi>=25&&bmi<30?65:bmi>0?40:0;const actM={sedentary:20,light:45,moderate:75,active:95,very_active:90};const actS=actM[U?.act]||0;const disS=Math.max(0,100-(tags.dis.length*25));const profS=U?(U.age&&U.ht&&U.wt&&U.gender?100:40):0;const rows=[[T('hs_names')[0],bmiS,'⚖️'],[T('hs_names')[1],actS,'🏃'],[T('hs_names')[2],disS,'🩺'],[T('hs_names')[3],profS,'📋']];const bd=document.getElementById('scBD');if(bd)bd.innerHTML=rows.map(([nm,v,ic])=>{const c=v>=70?'#4DD9C0':v>=40?'#F8A84D':'#F87BB8';return`<div class="hsrow"><div class="hsi">${ic}</div><div class="hsinfo"><div class="hsname">${nm}</div><div class="hsbar"><div class="hsfill" style="width:${v}%;background:${c}"></div></div></div><div class="hsval" style="color:${c}">${v}</div></div>`;}).join('');const sugs=[];if(actS<70)sugs.push({ic:'🏃',t:T('sugs')[0]});if(bmiS<70)sugs.push({ic:'⚖️',t:T('sugs')[1]});if(tags.dis.length>0)sugs.push({ic:'💊',t:T('sugs')[2]});if(!U?.age||!U?.ht)sugs.push({ic:'📋',t:T('sugs')[3]});sugs.push({ic:'😴',t:T('sugs')[4]});const ss=document.getElementById('scSugg');if(ss){ss.style.display=U&&sugs.length?'block':'none';const sl=document.getElementById('scSugList');if(sl)sl.innerHTML=sugs.map(s=>`<div class="sugitem"><span style="font-size:16px">${s.ic}</span><span>${s.t}</span></div>`).join('');}}
+function updateHome(){setText('g_name',(U?U.name+' '+U.surname:T('greet_guest'))+' 👋');if(U)updatePStats();setText('vCond',tags.dis.length);setText('vAll',tags.al.length);}
+function selZone(zid){document.querySelectorAll('.bzone').forEach(z=>z.classList.remove('sel'));const el=document.getElementById('bz-'+zid);if(el)el.classList.add('sel');bSt={zone:zid,step:0,ans:[]};const fu=document.getElementById('bodyFU');fu.classList.add('on');document.getElementById('bfres').style.display='none';renderBodyQ();}
+function renderBodyQ(){const d=zoneData(bSt.zone,L);if(!d)return;const qs=d.qs,q=qs[bSt.step],tot=qs.length,zl=T('zlbl')[['head','chest','stomach','larm','rarm','lleg','rleg'].indexOf(bSt.zone)]||bSt.zone;setText('bfq','');document.getElementById('bfq').innerHTML=`<div style="font-size:10px;font-weight:800;color:var(--purple);text-transform:uppercase;letter-spacing:.8px;margin-bottom:5px">${zl} — ${T('q_lbl')} ${bSt.step+1} ${T('q_of')} ${tot}</div>${q.q[L]||q.q['en']}`;document.getElementById('bfopts').innerHTML=(q.opts[L]||q.opts['en']).map((o,i)=>`<button class="fopt" onclick="selBA(${i})"><span>${['🔘','🔵','🟣','🟢','🟡','🔴'][i]||'▪️'}</span>${o}</button>`).join('');document.getElementById('bfnav').innerHTML=bSt.step>0?`<button class="btn-ghost" onclick="bBack()">← ${T('back').replace('← ','')}</button>`:'';}
+function selBA(i){bSt.ans[bSt.step]=i;bSt.step++;const d=zoneData(bSt.zone,L);if(bSt.step>=d.qs.length)showBRes(d.dx(bSt.ans));else renderBodyQ();}
+function bBack(){if(bSt.step>0){bSt.step--;renderBodyQ();}}
+function showBRes(res){setText('bfq',T('done'));document.getElementById('bfopts').innerHTML='';document.getElementById('bfnav').innerHTML=`<button class="btn-ghost" onclick="selZone('${bSt.zone}')">${T('again')}</button>`;const ul=res.urgency==='mild'?T('u_low'):res.urgency==='moderate'?T('u_mod'):T('u_urg');const br=document.getElementById('bfres');br.style.display='block';br.innerHTML=`<div class="rcard ${res.urgency}"><div class="rlbl ${res.urgency}">${ul}</div><div class="rcond">${res.condition}</div><div class="ubar"><div class="ufill ${res.urgency}"></div></div><div class="rdesc">${res.desc}</div><ul class="rl">${res.recs.map(r=>`<li>${r}</li>`).join('')}</ul></div>`;showRisk(res);}
+const SYMS=['flu','fever','stomach','headache','bp','injury'];
+const SYM_ICO=['🤧','🌡️','😣','🤕','❤️','🩹'];
+function buildCkGrid(){const g=document.getElementById('ckGrid');if(!g)return;g.innerHTML=SYMS.map((s,i)=>`<div class="qcard2" onclick="startCk('${s}')"><span class="qi">${SYM_ICO[i]}</span><div class="qt">${T('syms')[i]||s}</div></div>`).join('');}
+function startCk(sym){ckSt={sym,step:0,ans:[]};document.getElementById('ckIntro').style.display='none';document.getElementById('ckRes').style.display='none';document.getElementById('ckFlow').style.display='block';renderCkQ();}
+function renderCkQ(){const d=symData(ckSt.sym,L);if(!d)return;const qs=d.qs,n=qs.length,s=ckSt.step;let dots='';for(let i=0;i<n;i++)dots+=`<div class="pdot ${i<=s?'done':''}">${i<s?'✓':i+1}</div>`;const q=qs[s];const opts=(q.opts[L]||q.opts['en']).map((o,i)=>`<button class="qopt" onclick="ckAns(${i})"><span>${['🔘','🔵','🟣','🟢','🟡','🔴'][i]||'▪️'}</span>${o}</button>`).join('');document.getElementById('ckFlow').innerHTML=`<div class="pdots">${dots}</div><div class="ptrack"><div class="pfill" style="width:${(s/n)*100}%"></div></div><div class="qcf"><div class="qsl">${T('q_lbl')} ${s+1} ${T('q_of')} ${n}</div><div class="qtxt">${q.q[L]||q.q['en']}</div><div class="qopts">${opts}</div></div><div style="display:flex;gap:8px;margin-top:4px">${s>0?`<button class="btn-ghost" onclick="ckBack()">${T('back')}</button>`:''}<button class="btn-ghost" onclick="resetCk()" style="margin-left:auto">${T('reset')}</button></div>`;}
+function ckAns(i){ckSt.ans[ckSt.step]=i;ckSt.step++;const d=symData(ckSt.sym,L);if(ckSt.step>=d.qs.length)showCkRes(d.dx(ckSt.ans));else renderCkQ();}
+function ckBack(){if(ckSt.step>0){ckSt.step--;renderCkQ();}}
+function resetCk(){ckSt={sym:null,step:0,ans:[]};document.getElementById('ckIntro').style.display='block';document.getElementById('ckFlow').style.display='none';document.getElementById('ckRes').style.display='none';document.getElementById('riskCard').style.display='none';}
+function showCkRes(res){document.getElementById('ckFlow').style.display='none';const ul=res.urgency==='mild'?T('u_low'):res.urgency==='moderate'?T('u_mod'):T('u_urg');const cr=document.getElementById('ckRes');cr.style.display='block';cr.innerHTML=`<div class="rcard ${res.urgency}"><div class="rlbl ${res.urgency}">${ul}</div><div class="rcond">${res.condition}</div><div class="ubar"><div class="ufill ${res.urgency}"></div></div><div class="rdesc">${res.desc}</div><ul class="rl">${res.recs.map(r=>`<li>${r}</li>`).join('')}</ul></div><div class="disc"><span>⚠️</span><span>${T('disc')}</span></div><button class="btn btn-outline" style="margin-top:10px" onclick="resetCk()">${T('newck')}</button>`;showRisk(res);}
+function showRisk(res){document.getElementById('riskCard').style.display='block';const ang=res.urgency==='mild'?-55:res.urgency==='moderate'?5:62;const n=document.getElementById('rNeedle');if(n)n.style.transform=`rotate(${ang-70}deg)`;const rl=document.getElementById('rLabel');if(rl){rl.textContent=res.urgency==='mild'?T('r_low'):res.urgency==='moderate'?T('r_med'):T('r_high');rl.className='rlabel '+(res.urgency==='urgent'?'high':res.urgency);}const cm={mild:[{n:res.condition,p:'low',c:'~35%'},{n:T('ri_cond2')[0],p:'low',c:'~20%'}],moderate:[{n:res.condition,p:'med',c:'~55%'},{n:T('ri_cond2')[1],p:'low',c:'~25%'}],urgent:[{n:res.condition,p:'high',c:'~70%'},{n:T('ri_cond2')[2],p:'med',c:'~40%'}]};const rc=document.getElementById('rConds');if(rc)rc.innerHTML=(cm[res.urgency]||[]).map(c=>`<div class="rcond"><span class="rcp ${c.p}">${c.c}</span><div><div style="font-size:13px;font-weight:700;color:var(--dark)">${c.n}</div><div style="font-size:11px;color:var(--light)">${T('based')}</div></div></div>`).join('');const rs=document.getElementById('rSteps');if(rs){rs.style.display='block';const nl=document.getElementById('nsList');if(nl)nl.innerHTML=res.recs.map(r=>`<div class="ns-item">${r}</div>`).join('');}}
+function buildTipCats(){const tc=document.getElementById('tipCats');if(!tc)return;const cats=T('tc'),keys=T('tc_keys');tc.innerHTML=cats.map((c,i)=>`<button class="tcb${i===0?' active':''}" onclick="tipCat('${keys[i]}',this)">${c}</button>`).join('');}
+const CAT_LABELS={all:{ru:'питании, спорте, сне, профилактике и психологии',kz:'тамақтану, спорт, ұйқы, профилактика',en:'nutrition, exercise, sleep, prevention and mental health'},nutr:{ru:'питании',kz:'тамақтану',en:'nutrition and diet'},exer:{ru:'физической активности',kz:'физикалық белсенділік',en:'exercise'},sleep:{ru:'сне',kz:'ұйқы',en:'sleep quality'},prev:{ru:'профилактике',kz:'профилактика',en:'disease prevention'},mental:{ru:'психическом здоровье',kz:'психикалық денсаулық',en:'mental health'}};
+function tipCat(cat,btn){document.querySelectorAll('.tcb').forEach(b=>b.classList.remove('active'));if(btn)btn.classList.add('active');loadTips(cat);}
+async function loadTips(cat){cat=cat||'all';if(!navigator.onLine){document.getElementById('tipList').innerHTML=staticTips();return;}const ld=document.getElementById('tpLoad');ld.classList.add('on');document.getElementById('tipList').innerHTML='';const prof=U?`Age ${U.age||'?'}, BMI ${U.ht&&U.wt?(parseFloat(U.wt)/((parseFloat(U.ht)/100)**2)).toFixed(1):'?'}, Activity:${U.act||'?'}, Conditions:${tags.dis.join(',')||'none'}, Allergies:${tags.al.join(',')||'none'}.`:'No profile.';const cl=(CAT_LABELS[cat]||CAT_LABELS.all)[L];const sys={ru:`Вы — HelloBuddy, медицинский ИИ. Дайте 4 совета на тему: ${cl}. ТОЛЬКО на русском языке. Ответ: только JSON массив [{"icon":"эмодзи","title":"заголовок","text":"2–3 предложения","action":"кнопка"}]. Без markdown.`,kz:`Сіз — HelloBuddy. Тақырып: ${cl}. ТЕК қазақша. Тек JSON массив [{"icon":"эмодзи","title":"тақырып","text":"2–3 сөйлем","action":"іс-шара"}]. Markdown жоқ.`,en:`You are HelloBuddy. Give 4 tips about ${cl}. English ONLY. JSON array only: [{"icon":"emoji","title":"Title","text":"2-3 sentences.","action":"Label"}]. No markdown.`}[L];try{const r=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model:'claude-sonnet-4-20250514',max_tokens:900,system:sys,messages:[{role:'user',content:prof}]})});const d=await r.json();let raw=((d.content||[])[0]||{}).text||'[]';raw=raw.replace(/```json|```/g,'').trim();const idx=raw.indexOf('[');if(idx>0)raw=raw.slice(idx);const tips=JSON.parse(raw);ld.classList.remove('on');document.getElementById('tipList').innerHTML=tips.map(tp=>`<div class="tipcard"><div class="tipi">${tp.icon}</div><div><div class="tipt">${tp.title}</div><div class="tipx">${tp.text}</div><span class="tipa">${tp.action}</span></div></div>`).join('');}catch(e){ld.classList.remove('on');document.getElementById('tipList').innerHTML=staticTips();}}
+function staticTips(){const all={ru:[{icon:'💧',title:'Пейте воду',text:'Минимум 8 стаканов (2л) в день улучшают энергию и работу органов.',action:'Поставить напоминание'},{icon:'🥗',title:'Больше овощей',text:'5 порций овощей в день обеспечат витамины и клетчатку.',action:'Планировать питание'},{icon:'🏃',title:'30 минут ходьбы',text:'Быстрая ходьба снижает давление и улучшает настроение.',action:'Начать сегодня'},{icon:'😴',title:'Режим сна',text:'Ложитесь и вставайте в одно время — это регулирует биоритмы.',action:'Установить время'}],kz:[{icon:'💧',title:'Су ішіңіз',text:'Күнде 8 стакан (2л) су ішу энергияны жақсартады.',action:'Еске салу'},{icon:'🥗',title:'Көкөніс жеңіз',text:'5 порция көкөніс витамин береді.',action:'Тамақты жоспарлау'},{icon:'🏃',title:'30 минут жүру',text:'Күнде 30 минут жаяу жүру қысымды төмендетеді.',action:'Бүгін бастаңыз'},{icon:'😴',title:'Ұйқы режимі',text:'Бір уақытта жатып, бір уақытта тұрыңыз.',action:'Уақытты орнату'}],en:[{icon:'💧',title:'Stay Hydrated',text:'Drink 8+ glasses of water daily for energy and organ health.',action:'Set a reminder'},{icon:'🥗',title:'Eat More Veggies',text:'5 servings of vegetables provide essential vitamins and fiber.',action:'Plan meals'},{icon:'🏃',title:'30-Min Walk',text:'A brisk 30-min walk lowers BP and boosts mood.',action:'Start today'},{icon:'😴',title:'Sleep Schedule',text:'Same bedtime and wake time every day regulates your body clock.',action:'Set bedtime'}]};return(all[L]||all.en).map(tp=>`<div class="tipcard"><div class="tipi">${tp.icon}</div><div><div class="tipt">${tp.title}</div><div class="tipx">${tp.text}</div><span class="tipa">${tp.action}</span></div></div>`).join('');}
+function initOrRefreshMap(){if(!mapReady){if(!window.L){const css=document.createElement('link');css.rel='stylesheet';css.href='https://unpkg.com/leaflet@1.9.4/dist/leaflet.css';document.head.appendChild(css);const js=document.createElement('script');js.src='https://unpkg.com/leaflet@1.9.4/dist/leaflet.js';js.onload=()=>doInitMap();document.head.appendChild(js);}else{doInitMap();}}else{setTimeout(()=>{try{if(mapInst)mapInst.invalidateSize();}catch(e){}},100);}}
+function doInitMap(){try{const ov=document.getElementById('mapOv');const mapEl=document.getElementById('map');if(!mapEl)return;mapInst=L.map('map',{zoomControl:true}).setView([50.0578,72.9622],13);L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}).addTo(mapInst);mapReady=true;if(ov)ov.style.display='none';setMapStat(T('map_init'),0);setTimeout(locateMe,800);}catch(e){const ov=document.getElementById('mapOv');if(ov)ov.innerHTML='<div style="padding:20px;color:#F85B5B;font-weight:700">Map error: '+e.message+'</div>';}}
+function locateMe(){if(!mapInst){initOrRefreshMap();return;}setMapStat(T('map_loc'),hMarkers.length);if(!navigator.geolocation){setMapStat(T('map_noloc'),0);nearbyAt(50.0578,72.9622);return;}navigator.geolocation.getCurrentPosition(pos=>{const{latitude:la,longitude:lo}=pos.coords;try{mapInst.setView([la,lo],14);if(uMarker){try{uMarker.remove();}catch(e){}}const ic=L.divIcon({className:'',html:`<div style="width:16px;height:16px;border-radius:50%;background:#5B9BF8;border:3px solid white;box-shadow:0 2px 8px rgba(91,155,248,.6)"></div>`,iconSize:[16,16],iconAnchor:[8,8]});uMarker=L.marker([la,lo],{icon:ic}).addTo(mapInst);uMarker.bindPopup(L==='ru'?'📍 Вы здесь':L==='kz'?'📍 Сіз осындасыз':'📍 You are here').openPopup();nearbyAt(la,lo);}catch(e){console.error(e);}},err=>{setMapStat(T('map_noloc'),0);nearbyAt(50.0578,72.9622);},{enableHighAccuracy:true,timeout:12000,maximumAge:0});}
+function nearbySearch(){if(mapInst){try{const c=mapInst.getCenter();nearbyAt(c.lat,c.lng);}catch(e){locateMe();}}}
+async function nearbyAt(la,lo){if(!mapInst)return;setMapStat(T('map_srch'),0);hMarkers.forEach(m=>{try{m.remove();}catch(e){}});hMarkers=[];closePanel();const q=`[out:json][timeout:25];(node["amenity"~"hospital|clinic|pharmacy|doctors|health_centre"](around:8000,${la},${lo});way["amenity"~"hospital|clinic|pharmacy|doctors|health_centre"](around:8000,${la},${lo});node["healthcare"~"hospital|clinic|centre|doctor"](around:8000,${la},${lo}););out center 50;`;try{const r=await fetch('https://overpass-api.de/api/interpreter',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:'data='+encodeURIComponent(q)});if(!r.ok)throw new Error('HTTP '+r.status);const data=await r.json();(data.elements||[]).forEach(el=>{const eLa=el.lat||(el.center&&el.center.lat);const eLo=el.lon||(el.center&&el.center.lon);if(!eLa||!eLo)return;const tg=el.tags||{};const nm=tg['name:ru']||tg['name:kz']||tg.name||T('map_facility');const am=tg.amenity||tg.healthcare||'';const ph=tg.phone||tg['contact:phone']||null;const ad=[tg['addr:street'],tg['addr:housenumber']].filter(Boolean).join(', ')||tg['addr:full']||null;const col=am==='hospital'?'#F87BB8':am==='pharmacy'?'#5B9BF8':'#9B7BF8';const em2=am==='hospital'?'🏥':am==='pharmacy'?'💊':'🏨';const ic=L.divIcon({className:'',html:`<div style="width:32px;height:32px;border-radius:50%;background:${col};border:2px solid white;box-shadow:0 2px 10px rgba(0,0,0,.2);display:flex;align-items:center;justify-content:center;font-size:15px">${em2}</div>`,iconSize:[32,32],iconAnchor:[16,16]});const mk=L.marker([eLa,eLo],{icon:ic}).addTo(mapInst);mk.on('click',()=>showPanel({name:nm,amenity:am,phone:ph,addr:ad,lat:eLa,lng:eLo}));hMarkers.push(mk);});setMapStat(`${hMarkers.length} ${T('map_found')}`,hMarkers.length);}catch(e){setMapStat(L==='ru'?'Ошибка загрузки':L==='kz'?'Жүктеу қатесі':'Load error',0);}}
+function setMapStat(txt,cnt){setText('mStatTxt',txt);setText('mCnt',String(cnt));}
+function showPanel(info){const tm=T('map_types')||{};const ru=`https://www.openstreetmap.org/directions?from=&to=${info.lat}%2C${info.lng}`;document.getElementById('mPanelBody').innerHTML=`<div style="font-size:16px;font-weight:800;color:var(--dark);margin-bottom:4px">${info.name}</div><div style="margin-bottom:10px"><span style="background:#EEF0FF;color:var(--purple);font-size:11px;font-weight:700;padding:2px 10px;border-radius:20px">${tm[info.amenity]||T('map_facility')}</span></div><div style="font-size:12px;color:var(--mid);margin-bottom:6px">📍 ${info.addr||T('map_na')}</div><div style="font-size:12px;color:var(--mid);margin-bottom:12px">📞 ${info.phone||T('map_na')}</div><div style="display:flex;gap:8px"><a href="${ru}" target="_blank" style="flex:1;text-decoration:none"><button class="btn-sm" style="width:100%">${T('map_dir')}</button></a>${info.phone?`<a href="tel:${info.phone}" style="flex:1;text-decoration:none"><button class="btn-sm" style="width:100%">${T('map_call')}</button></a>`:''}</div>`;document.getElementById('mPanel').classList.remove('hidden');try{if(mapInst)mapInst.panTo([info.lat,info.lng]);}catch(e){}}
+function closePanel(){const p=document.getElementById('mPanel');if(p)p.classList.add('hidden');}
+function searchMap(){const q=document.getElementById('mSearch').value.trim();if(!q)return;if(!mapInst){initOrRefreshMap();return;}fetch(`https://nominatim.openstreetmap.org/search?q=${encodeURIComponent(q)}&format=json&limit=1`).then(r=>r.json()).then(d=>{if(d&&d[0]){try{mapInst.setView([+d[0].lat,+d[0].lon],14);nearbyAt(+d[0].lat,+d[0].lon);}catch(e){}}}).catch(e=>console.warn('Geocode:',e));}
+function trigSOS(){document.getElementById('sosModal').classList.add('on');}
+function closeSOS(){document.getElementById('sosModal').classList.remove('on');}
+function callEm(){closeSOS();window.location.href='tel:112';}
+document.getElementById('sosModal').addEventListener('click',e=>{if(e.target===document.getElementById('sosModal'))closeSOS();});
+applyT();
+const ses=gSes();if(ses){const db=gDB();if(db[ses])loadUser(ses);}
+</script>
+</body>
+</html>
